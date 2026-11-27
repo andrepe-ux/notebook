@@ -378,7 +378,7 @@
             background-color: var(--paper-bg);
             background-image: linear-gradient(var(--line-blue) 1px, transparent 1px);
             background-size: 100% 32px;
-            padding: 34px 28px;
+            padding: 34px 28px 24px;
             border: 3px solid var(--ink-black);
             border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.55);
@@ -443,11 +443,34 @@
             cursor: not-allowed;
         }
 
+        .cover-privacy-footer {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(26, 54, 93, 0.35);
+            font-size: 0.9rem;
+            color: #475569;
+        }
+
+        .privacy-link-btn {
+            background: none;
+            border: none;
+            color: var(--ink-blue);
+            font-family: inherit;
+            font-size: inherit;
+            font-weight: bold;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .privacy-link-btn:hover {
+            color: var(--ink-red);
+        }
+
         .auth-msg {
             font-size: 0.95rem;
             text-align: center;
-            margin-top: 14px;
-            min-height: 22px;
+            margin-top: 10px;
+            min-height: 20px;
             color: var(--ink-red);
             font-weight: bold;
         }
@@ -1047,7 +1070,7 @@
         .icon-btn.check { color: var(--ink-green); }
         .icon-btn.del { color: var(--ink-red); }
 
-        /* Modais (Nova Marcação, Contactos, Importação & Personalização) */
+        /* Modais (Nova Marcação, Contactos, Importação, Personalização & Privacidade) */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -1065,7 +1088,7 @@
 
         .modal-paper {
             width: 100%;
-            max-width: 500px;
+            max-width: 520px;
             max-height: 92vh;
             overflow-y: auto;
             background-color: var(--paper-bg);
@@ -1161,6 +1184,37 @@
             justify-content: space-between;
             align-items: center;
             gap: 8px;
+        }
+
+        /* Estilos Política de Privacidade */
+        .privacy-content {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1.5px dashed var(--ink-blue);
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 1rem;
+            line-height: 1.42;
+            color: var(--ink-black);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .privacy-content h3 {
+            color: var(--ink-blue);
+            font-size: 1.15rem;
+            margin-bottom: 2px;
+        }
+
+        .privacy-badge-beta {
+            display: inline-block;
+            background: var(--highlighter);
+            border: 1px solid #ca8a04;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.92rem;
+            color: #713f12;
         }
 
         .drop-ics-zone {
@@ -1349,6 +1403,11 @@
                 </button>
 
                 <div class="auth-msg" id="coverMsg"></div>
+
+                <div class="cover-privacy-footer">
+                    <span data-i18n="coverPrivacyNote">Projeto pessoal sem fins lucrativos. Consulta a</span>
+                    <button type="button" class="privacy-link-btn" id="btnCoverPrivacy" data-i18n="privacyLinkText">Política de Privacidade</button>.
+                </div>
             </div>
         </section>
 
@@ -1379,6 +1438,7 @@
                     <button class="btn" id="btnOpenContacts" title="Gerir lista de contactos">📇 <span data-i18n="contactsBtn">Contactos</span></button>
                     <button class="btn" id="btnOpenImport" title="Receber compromissos Outlook / Gmail">📥 <span data-i18n="importBtn">Importar</span></button>
                     <button class="btn" id="btnOpenCustom" title="Personalizar caderno">🎨 <span data-i18n="customizeBtn">Personalizar</span></button>
+                    <button class="btn" id="btnOpenPrivacy" title="Política de Privacidade">🛡️ <span data-i18n="privacyBtn">Privacidade</span></button>
                     <button class="btn btn-new" id="btnOpenModal">+ <span data-i18n="newBookingBtn">Nova Marcação</span></button>
                     <button class="btn" id="btnCloseCover">🔒 <span data-i18n="closeCoverBtn">Fechar Capa</span></button>
                 </div>
@@ -1470,10 +1530,9 @@
             <div class="share-box">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                     <label style="font-weight: bold; color: var(--ink-blue);">✉️ <span data-i18n="lblShareEmail">Partilhar por E-mail (opcional):</span></label>
-                    <button type="button" class="btn" id="btnQuickAddContact" style="font-size: 0.85rem; padding: 1px 8px;">+ <span data-i18n="btnManageContacts">Contactos</span></button>
+                    <button type="button" class="btn" id="btnQuickAddContact" style="font-size: 0.85rem; padding: 1px 8px;">+ <span data-i18n="btnManageContacts">Gerir</span></button>
                 </div>
 
-                <!-- Lista rápida de contactos guardados -->
                 <div id="modalContactChips" class="contact-chips-wrap"></div>
 
                 <div class="form-group" style="margin-bottom: 8px;">
@@ -1491,7 +1550,7 @@
             <div class="modal-footer" style="justify-content: space-between;">
                 <div style="display: flex; gap: 6px;">
                     <button type="button" class="btn" id="btnDeleteInModal" style="display: none; border-color: var(--ink-red); color: var(--ink-red);" data-i18n="btnDelete">Eliminar</button>
-                    <button type="button" class="btn" id="btnShareDirectInModal" style="display: none;" title="Enviar este compromisso agora">✉️ <span data-i18n="btnSendNow">Enviar</span></button>
+                    <button type="button" class="btn" id="btnShareDirectInModal" style="display: none;" title="Enviar este compromisso agora">✉️ <span data-i18n="btnSendNow">Enviar E-mail</span></button>
                 </div>
                 <div style="display: flex; gap: 8px; margin-left: auto;">
                     <button type="button" class="btn" id="btnCancelModal" data-i18n="btnCancel">Cancelar</button>
@@ -1649,6 +1708,21 @@
     </div>
 </div>
 
+<!-- MODAL: POLÍTICA DE PRIVACIDADE -->
+<div class="modal-overlay" id="privacyModal">
+    <div class="modal-paper">
+        <h2 style="font-family: 'Caveat', cursive; font-size: 2.1rem; color: var(--ink-blue); margin-bottom: 10px;">
+            🛡️ <span data-i18n="privacyModalTitle">Política de Privacidade</span>
+        </h2>
+
+        <div id="privacyBody" class="privacy-content"></div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-new" id="btnClosePrivacy" data-i18n="btnUnderstand">Compreendi</button>
+        </div>
+    </div>
+</div>
+
 <!-- Biblioteca ligera para ler ficheiros .ics (Outlook / Gmail) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ical.js/1.5.0/ical.min.js"></script>
 
@@ -1693,6 +1767,30 @@
             coverTitle: 'Caderno de Marcações',
             coverSubtitle: 'Entra com a tua conta Google para abrir a tua agenda',
             googleBtn: 'Entrar com Google',
+            coverPrivacyNote: 'Projeto pessoal sem fins lucrativos. Consulta a',
+            privacyLinkText: 'Política de Privacidade',
+            privacyBtn: 'Privacidade',
+            privacyModalTitle: 'Política de Privacidade & Termos de Uso',
+            btnUnderstand: 'Compreendi',
+            privacyHtml: `
+                <div><span class="privacy-badge-beta">Versão Beta · Uso Pessoal e Educativo · Sem Fins Lucrativos</span></div>
+                <div>
+                    <h3>1. Finalidade da Aplicação</h3>
+                    <p>Esta aplicação ("Agenda Pessoal - Caderno") é um projeto pessoal em fase de desenvolvimento (beta), criado exclusivamente para fins de estudo, organização pessoal e aprendizagem tecnológica, sem qualquer objetivo comercial ou lucrativo.</p>
+                </div>
+                <div>
+                    <h3>2. Dados Recolhidos e Autenticação</h3>
+                    <p>Ao iniciar sessão com a tua conta Google (via Firebase Authentication), apenas são utilizados o teu <strong>nome de apresentação</strong>, <strong>endereço de e-mail</strong>, <strong>fotografia de perfil</strong> e o teu <strong>identificador único (UID)</strong> para associar e isolar a tua agenda pessoal.</p>
+                </div>
+                <div>
+                    <h3>3. Armazenamento na Nuvem (Supabase)</h3>
+                    <p>Os compromissos registados, notas futuras, preferências visuais, stickers e contactos que adicionares voluntariamente são guardados na base de dados Supabase exclusivamente para sincronização entre os teus dispositivos. Não vendemos, cedemos nem partilhamos os teus dados com terceiros.</p>
+                </div>
+                <div>
+                    <h3>4. Partilha por E-mail e Controlo de Dados</h3>
+                    <p>O envio de compromissos por e-mail ou ficheiro <code>.ics</code> é iniciado manualmente por ti através do teu próprio cliente de correio (Gmail ou aplicação local). Podes editar ou eliminar qualquer compromisso, contacto ou nota a qualquer momento diretamente no caderno.</p>
+                </div>
+            `,
             agendaOf: 'Agenda de',
             contactsBtn: 'Contactos',
             importBtn: 'Importar',
@@ -1787,6 +1885,30 @@
             coverTitle: 'Cuaderno de Citas',
             coverSubtitle: 'Inicia sesión con tu cuenta de Google para abrir tu agenda',
             googleBtn: 'Entrar con Google',
+            coverPrivacyNote: 'Proyecto personal sin fines de lucro. Consulta la',
+            privacyLinkText: 'Política de Privacidad',
+            privacyBtn: 'Privacidad',
+            privacyModalTitle: 'Política de Privacidad y Condiciones',
+            btnUnderstand: 'Entendido',
+            privacyHtml: `
+                <div><span class="privacy-badge-beta">Versión Beta · Uso Personal y Educativo · Sin Fines de Lucro</span></div>
+                <div>
+                    <h3>1. Finalidad de la Aplicación</h3>
+                    <p>Esta aplicación ("Agenda Personal - Cuaderno") es un proyecto personal en fase de desarrollo (beta), creado exclusivamente con fines de estudio, organización personal y aprendizaje tecnológico, sin ningún objetivo comercial ni lucrativo.</p>
+                </div>
+                <div>
+                    <h3>2. Datos Recopilados y Autenticación</h3>
+                    <p>Al iniciar sesión con tu cuenta de Google (mediante Firebase Authentication), solo se utilizan tu <strong>nombre para mostrar</strong>, <strong>correo electrónico</strong>, <strong>foto de perfil</strong> y tu <strong>identificador único (UID)</strong> para asociar y aislar tu agenda personal.</p>
+                </div>
+                <div>
+                    <h3>3. Almacenamiento en la Nube (Supabase)</h3>
+                    <p>Las citas registradas, notas futuras, preferencias visuales, stickers y contactos que añadas voluntariamente se almacenan en la base de datos Supabase únicamente para sincronizarse entre tus dispositivos. No vendemos, cedemos ni compartimos tus datos con terceros.</p>
+                </div>
+                <div>
+                    <h3>4. Envío por Correo y Control de Datos</h3>
+                    <p>El envío de citas por correo electrónico o archivo <code>.ics</code> lo inicias tú manualmente desde tu propio cliente de correo (Gmail o aplicación local). Puedes editar o eliminar cualquier cita, contacto o nota en cualquier momento directamente en el cuaderno.</p>
+                </div>
+            `,
             agendaOf: 'Agenda de',
             contactsBtn: 'Contactos',
             importBtn: 'Importar',
@@ -1935,6 +2057,7 @@
         document.getElementById('coverSubtitle').textContent = t('coverSubtitle');
         document.getElementById('googleBtnText').textContent = t('googleBtn');
         document.getElementById('futureNotesInput').placeholder = t('futureNotesPlaceholder');
+        document.getElementById('privacyBody').innerHTML = t('privacyHtml');
 
         if (ownerDisplay) {
             const titulo = `${t('agendaOf')} ${ownerDisplay}`;
@@ -1988,6 +2111,18 @@
         });
     });
 
+    // ================= MODAL DE POLÍTICA DE PRIVACIDADE =================
+    const privacyModal = document.getElementById('privacyModal');
+    function openPrivacyModal() {
+        document.getElementById('privacyBody').innerHTML = t('privacyHtml');
+        privacyModal.classList.add('open');
+    }
+    document.getElementById('btnCoverPrivacy').addEventListener('click', openPrivacyModal);
+    document.getElementById('btnOpenPrivacy').addEventListener('click', openPrivacyModal);
+    document.getElementById('btnClosePrivacy').addEventListener('click', () => {
+        privacyModal.classList.remove('open');
+    });
+
     // ================= SUPABASE + LOCAL FALLBACK: CONTACTOS =================
     function getContactsLocalKey() {
         return `agenda_contacts_${ownerKey || 'default'}`;
@@ -2005,7 +2140,6 @@
             contacts = data;
             localStorage.setItem(getContactsLocalKey(), JSON.stringify(contacts));
         } else {
-            // Fallback localStorage caso a tabela agenda_contactos ainda não exista no Supabase
             try {
                 contacts = JSON.parse(localStorage.getItem(getContactsLocalKey()) || '[]');
             } catch (_) {
@@ -2021,7 +2155,6 @@
         const cleanEmail = email.trim().toLowerCase();
         if (!cleanName || !cleanEmail) return;
 
-        // Evita duplicados pelo mesmo e-mail
         if (contacts.some(c => c.email.toLowerCase() === cleanEmail)) return;
 
         syncStatus.textContent = t('saving');
@@ -2062,7 +2195,6 @@
     }
 
     function renderContactsUI() {
-        // 1. Renderiza no Modal de Gestão de Contactos
         const listEl = document.getElementById('contactsListContainer');
         if (listEl) {
             if (contacts.length === 0) {
@@ -2079,8 +2211,6 @@
                 `).join('');
             }
         }
-
-        // 2. Renderiza os chips clicáveis dentro do Modal de Envio de Compromisso
         renderModalContactChips();
     }
 
@@ -2109,7 +2239,6 @@
         }).join('');
     }
 
-    // Eventos do Modal de Contactos
     const contactsModal = document.getElementById('contactsModal');
 
     document.getElementById('btnOpenContacts').addEventListener('click', () => {
@@ -2144,7 +2273,6 @@
         await deleteContact(btn.dataset.delContact);
     });
 
-    // Clique nos chips de contacto no modal de compromisso para adicionar/remover e-mail
     document.getElementById('modalContactChips').addEventListener('click', (e) => {
         const chip = e.target.closest('[data-chip-email]');
         if (!chip) return;
@@ -2161,7 +2289,6 @@
             list.splice(idx, 1);
         } else {
             list.push(targetEmail);
-            // Se o método ainda estiver em "Não enviar agora", muda automaticamente para Gmail
             const methodSelect = document.getElementById('evShareMethod');
             if (methodSelect.value === 'none') {
                 methodSelect.value = 'gmail';
@@ -2209,7 +2336,7 @@
     function downloadEventIcs(evData) {
         const timeClean = formatTimeShort(evData.hora_compromisso);
         const start = new Date(`${evData.data_compromisso}T${timeClean}:00`);
-        const end = new Date(start.getTime() + 60 * 60 * 1000); // +1 hora padrão
+        const end = new Date(start.getTime() + 60 * 60 * 1000);
 
         const toIcsUTC = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
         const escapeIcs = (str) => (str || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
@@ -2457,7 +2584,6 @@
         }).join('');
     }
 
-    // Arrastar livremente qualquer sticker já colado para qualquer ponto da agenda
     let activeFreeSticker = null;
     let stickerMoved = false;
     let stickerOffsetX = 0;
@@ -2525,7 +2651,6 @@
         }
     });
 
-    // Clique ou arrasto da bandeja lateral para qualquer ponto da folha
     document.getElementById('stickerList').addEventListener('click', (e) => {
         const item = e.target.closest('.sticker-item');
         if (item) {
@@ -2858,7 +2983,6 @@
         closeModal();
         render();
 
-        // Executa a partilha por e-mail se selecionada
         if (shareMethod !== 'none') {
             dispatchEventEmail(baseFields, shareEmails, shareMethod);
         }
