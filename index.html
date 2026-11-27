@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agenda Pessoal - Caderno</title>
+
+    <!-- Configuração PWA (Instalação tipo WhatsApp Web) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e293b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Caderno">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
@@ -759,6 +768,17 @@
             background: #fff5f5;
         }
 
+        .btn-install-pwa {
+            border-color: var(--ink-green);
+            color: var(--ink-green);
+            font-weight: bold;
+            background: #f0fdf4;
+        }
+
+        .btn-install-pwa:hover {
+            background: #dcfce7;
+        }
+
         .nav-bar {
             display: flex;
             flex-wrap: wrap;
@@ -1382,8 +1402,11 @@
         <section class="hardcover" id="hardcover">
             <div class="elastic-band" aria-hidden="true"></div>
             <div class="cover-label-card">
-                <div style="display: flex; justify-content: flex-end; margin-bottom: 8px;">
-                    <div class="lang-switch" role="group" aria-label="Idioma">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px;">
+                    <button type="button" id="btnInstallPwaCover" class="btn btn-install-pwa" style="display: none; font-size: 0.92rem; padding: 3px 10px;">
+                        📲 <span data-i18n="installAppBtn">Instalar App</span>
+                    </button>
+                    <div class="lang-switch" style="margin-left: auto;" role="group" aria-label="Idioma">
                         <button type="button" class="lang-btn active" data-lang="pt">PT</button>
                         <button type="button" class="lang-btn" data-lang="es">ESP</button>
                     </div>
@@ -1430,7 +1453,10 @@
                     <h1 id="agendaTitle">✎ Agenda</h1>
                     <span class="sync-badge" id="syncStatus"></span>
                 </div>
-                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <div id="headerControls" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <button type="button" id="btnInstallPwaHeader" class="btn btn-install-pwa" style="display: none;">
+                        📲 <span data-i18n="installAppBtn">Instalar App</span>
+                    </button>
                     <div class="lang-switch" role="group" aria-label="Idioma">
                         <button type="button" class="lang-btn active" data-lang="pt">PT</button>
                         <button type="button" class="lang-btn" data-lang="es">ESP</button>
@@ -1723,7 +1749,7 @@
     </div>
 </div>
 
-<!-- Biblioteca ligera para ler ficheiros .ics (Outlook / Gmail) -->
+<!-- Biblioteca ligeira para ler ficheiros .ics (Outlook / Gmail) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ical.js/1.5.0/ical.min.js"></script>
 
 <script type="module">
@@ -1764,6 +1790,7 @@
     const I18N = {
         pt: {
             locale: 'pt-PT',
+            installAppBtn: 'Instalar App',
             coverTitle: 'Caderno de Marcações',
             coverSubtitle: 'Entra com a tua conta Google para abrir a tua agenda',
             googleBtn: 'Entrar com Google',
@@ -1882,6 +1909,7 @@
         },
         es: {
             locale: 'es-ES',
+            installAppBtn: 'Instalar App',
             coverTitle: 'Cuaderno de Citas',
             coverSubtitle: 'Inicia sesión con tu cuenta de Google para abrir tu agenda',
             googleBtn: 'Entrar con Google',
@@ -2043,6 +2071,45 @@
     function t(key) {
         return I18N[userPrefs.idioma]?.[key] || I18N.pt[key] || key;
     }
+
+    // ================= PWA: SERVICE WORKER & INSTALAÇÃO TIPO WHATSAPP WEB =================
+    let deferredInstallPrompt = null;
+    const btnInstallCover = document.getElementById('btnInstallPwaCover');
+    const btnInstallHeader = document.getElementById('btnInstallPwaHeader');
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+                .catch(err => console.warn('Service Worker não registado:', err));
+        });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (btnInstallCover) btnInstallCover.style.display = 'inline-flex';
+        if (btnInstallHeader) btnInstallHeader.style.display = 'inline-flex';
+    });
+
+    async function triggerPwaInstall() {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+            if (btnInstallCover) btnInstallCover.style.display = 'none';
+            if (btnInstallHeader) btnInstallHeader.style.display = 'none';
+        }
+        deferredInstallPrompt = null;
+    }
+
+    if (btnInstallCover) btnInstallCover.addEventListener('click', triggerPwaInstall);
+    if (btnInstallHeader) btnInstallHeader.addEventListener('click', triggerPwaInstall);
+
+    window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (btnInstallCover) btnInstallCover.style.display = 'none';
+        if (btnInstallHeader) btnInstallHeader.style.display = 'none';
+    });
 
     // ================= APLICAR IDIOMA & ESTILOS =================
     function applyLanguageUI() {
