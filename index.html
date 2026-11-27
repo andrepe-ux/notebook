@@ -1040,12 +1040,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            font-size: 0.85rem;
         }
 
+        .icon-btn.share { color: var(--ink-blue); }
         .icon-btn.check { color: var(--ink-green); }
         .icon-btn.del { color: var(--ink-red); }
 
-        /* Modais (Nova Marcação, Importação & Personalização) */
+        /* Modais (Nova Marcação, Contactos, Importação & Personalização) */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -1063,7 +1065,7 @@
 
         .modal-paper {
             width: 100%;
-            max-width: 470px;
+            max-width: 500px;
             max-height: 92vh;
             overflow-y: auto;
             background-color: var(--paper-bg);
@@ -1097,6 +1099,68 @@
             border: 2px solid var(--ink-blue);
             border-radius: 10px 120px 10px 120px / 120px 10px 120px 10px;
             outline: none;
+        }
+
+        .share-box {
+            background: rgba(238, 244, 255, 0.88);
+            border: 1.5px dashed var(--ink-blue);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 13px;
+        }
+
+        /* Chips de Contactos no Modal de Envio */
+        .contact-chips-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .contact-chip {
+            background: #fff;
+            border: 1.5px solid var(--ink-blue);
+            color: var(--ink-blue);
+            border-radius: 14px;
+            padding: 2px 9px;
+            font-family: var(--font-main);
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: all 0.12s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .contact-chip:hover {
+            background: #dbeafe;
+        }
+
+        .contact-chip.selected {
+            background: var(--ink-blue);
+            color: #fff;
+            font-weight: bold;
+        }
+
+        /* Lista no Modal de Contactos */
+        .contacts-list-box {
+            max-height: 250px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .contact-row {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1.5px solid var(--ink-blue);
+            border-radius: 10px;
+            padding: 6px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
         }
 
         .drop-ics-zone {
@@ -1139,8 +1203,9 @@
         .modal-footer {
             display: flex;
             justify-content: flex-end;
-            gap: 10px;
-            margin-top: 16px;
+            gap: 8px;
+            margin-top: 14px;
+            flex-wrap: wrap;
         }
 
         /* ================= RESPONSIVIDADE (TABLET & TELEMÓVEL) ================= */
@@ -1311,6 +1376,7 @@
                         <button type="button" class="lang-btn active" data-lang="pt">PT</button>
                         <button type="button" class="lang-btn" data-lang="es">ESP</button>
                     </div>
+                    <button class="btn" id="btnOpenContacts" title="Gerir lista de contactos">📇 <span data-i18n="contactsBtn">Contactos</span></button>
                     <button class="btn" id="btnOpenImport" title="Receber compromissos Outlook / Gmail">📥 <span data-i18n="importBtn">Importar</span></button>
                     <button class="btn" id="btnOpenCustom" title="Personalizar caderno">🎨 <span data-i18n="customizeBtn">Personalizar</span></button>
                     <button class="btn btn-new" id="btnOpenModal">+ <span data-i18n="newBookingBtn">Nova Marcação</span></button>
@@ -1397,16 +1463,76 @@
             </div>
             <div class="form-group">
                 <label data-i18n="lblNotes">Notas:</label>
-                <textarea id="evNotes" rows="3" placeholder="Observações rápidas..."></textarea>
+                <textarea id="evNotes" rows="2" placeholder="Observações rápidas..."></textarea>
             </div>
+
+            <!-- SECÇÃO: PARTILHAR / ENVIAR POR E-MAIL COM CONTACTOS GUARDADOS -->
+            <div class="share-box">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                    <label style="font-weight: bold; color: var(--ink-blue);">✉️ <span data-i18n="lblShareEmail">Partilhar por E-mail (opcional):</span></label>
+                    <button type="button" class="btn" id="btnQuickAddContact" style="font-size: 0.85rem; padding: 1px 8px;">+ <span data-i18n="btnManageContacts">Contactos</span></button>
+                </div>
+
+                <!-- Lista rápida de contactos guardados -->
+                <div id="modalContactChips" class="contact-chips-wrap"></div>
+
+                <div class="form-group" style="margin-bottom: 8px;">
+                    <input type="text" id="evShareEmails" placeholder="exemplo@gmail.com, outro@outlook.com">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <select id="evShareMethod" style="font-size: 0.98rem; padding: 4px 8px;">
+                        <option value="none" data-i18n="optShareNone">Não enviar agora (apenas gravar)</option>
+                        <option value="gmail" data-i18n="optShareGmail">Gravar e enviar pelo Gmail</option>
+                        <option value="mailto_ics" data-i18n="optShareMailtoIcs">Gravar, abrir App de E-mail + descarregar convite .ics</option>
+                    </select>
+                </div>
+            </div>
+
             <div class="modal-footer" style="justify-content: space-between;">
-                <button type="button" class="btn" id="btnDeleteInModal" style="display: none; border-color: var(--ink-red); color: var(--ink-red);" data-i18n="btnDelete">Eliminar</button>
-                <div style="display: flex; gap: 10px; margin-left: auto;">
+                <div style="display: flex; gap: 6px;">
+                    <button type="button" class="btn" id="btnDeleteInModal" style="display: none; border-color: var(--ink-red); color: var(--ink-red);" data-i18n="btnDelete">Eliminar</button>
+                    <button type="button" class="btn" id="btnShareDirectInModal" style="display: none;" title="Enviar este compromisso agora">✉️ <span data-i18n="btnSendNow">Enviar</span></button>
+                </div>
+                <div style="display: flex; gap: 8px; margin-left: auto;">
                     <button type="button" class="btn" id="btnCancelModal" data-i18n="btnCancel">Cancelar</button>
                     <button type="submit" class="btn btn-new" id="btnSaveBooking">Escrever Marcação</button>
                 </div>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- MODAL: GESTÃO DE CONTACTOS -->
+<div class="modal-overlay" id="contactsModal">
+    <div class="modal-paper">
+        <h2 style="font-family: 'Caveat', cursive; font-size: 2.1rem; color: var(--ink-blue); margin-bottom: 10px;">
+            📇 <span data-i18n="modalContactsTitle">Lista de Contactos</span>
+        </h2>
+        <p style="font-size: 0.95rem; color: #475569; margin-bottom: 12px;" data-i18n="contactsDesc">
+            Guarda os teus contactos frequentes para selecioná-los rapidamente ao partilhar um compromisso.
+        </p>
+
+        <form id="contactForm" style="display: flex; flex-direction: column; gap: 8px; background: rgba(255,255,255,0.75); padding: 12px; border-radius: 12px; border: 1.5px dashed var(--ink-blue);">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <div class="form-group" style="flex: 1; min-width: 150px; margin-bottom: 0;">
+                    <label style="font-size: 0.95rem;" data-i18n="lblContactName">Nome:</label>
+                    <input type="text" id="contactName" required placeholder="Ex: Ana Pereira">
+                </div>
+                <div class="form-group" style="flex: 1; min-width: 170px; margin-bottom: 0;">
+                    <label style="font-size: 0.95rem;" data-i18n="lblContactEmail">E-mail:</label>
+                    <input type="email" id="contactEmail" required placeholder="ana@exemplo.pt">
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end;">
+                <button type="submit" class="btn btn-new" id="btnSaveContact">+ <span data-i18n="btnAddContact">Adicionar Contacto</span></button>
+            </div>
+        </form>
+
+        <div id="contactsListContainer" class="contacts-list-box"></div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn" id="btnCloseContacts" data-i18n="btnClose">Fechar</button>
+        </div>
     </div>
 </div>
 
@@ -1568,6 +1694,7 @@
             coverSubtitle: 'Entra com a tua conta Google para abrir a tua agenda',
             googleBtn: 'Entrar com Google',
             agendaOf: 'Agenda de',
+            contactsBtn: 'Contactos',
             importBtn: 'Importar',
             customizeBtn: 'Personalizar',
             newBookingBtn: 'Nova Marcação',
@@ -1595,11 +1722,24 @@
             optPersonal: 'Caneta Verde (Pessoal)',
             optUrgent: 'Caneta Vermelha (Prioritário)',
             lblNotes: 'Notas:',
+            lblShareEmail: 'Partilhar por E-mail (opcional):',
+            btnManageContacts: 'Gerir',
+            optShareNone: 'Não enviar agora (apenas gravar)',
+            optShareGmail: 'Gravar e enviar pelo Gmail',
+            optShareMailtoIcs: 'Gravar, abrir App de E-mail + descarregar convite .ics',
+            btnSendNow: 'Enviar E-mail',
             btnCancel: 'Cancelar',
             btnClose: 'Fechar',
             btnDelete: 'Eliminar',
             btnSaveBooking: 'Escrever Marcação',
             btnUpdateBooking: 'Guardar Alterações',
+            modalContactsTitle: 'Lista de Contactos',
+            contactsDesc: 'Guarda os teus contactos frequentes para selecioná-los rapidamente ao partilhar um compromisso.',
+            lblContactName: 'Nome:',
+            lblContactEmail: 'E-mail:',
+            btnAddContact: 'Adicionar Contacto',
+            noContactsYet: 'Ainda não tens contactos guardados.',
+            noContactsHint: 'Sem contactos guardados. Clica em "Gerir" para adicionar.',
             modalImportTitle: 'Receber do Outlook / Gmail',
             importDesc: 'Importa convites de email (.ics) do Outlook ou Google Calendar, ou sincroniza um link iCal secreto.',
             lblIcsFile: '1. Ficheiro de Convite (.ics):',
@@ -1632,7 +1772,15 @@
             synced: '✓ sincronizado',
             syncing: '↻ a sincronizar...',
             saving: '↻ a guardar...',
-            saved: '✓ guardado'
+            saved: '✓ guardado',
+            emailSubjectPrefix: 'Partilha de compromisso:',
+            emailGreeting: 'Olá,',
+            emailIntro: 'Partilho contigo os detalhes deste compromisso agendado:',
+            emailTitleLbl: 'Compromisso:',
+            emailDateLbl: 'Data:',
+            emailTimeLbl: 'Hora:',
+            emailNotesLbl: 'Notas:',
+            emailFooter: 'Cumprimentos,'
         },
         es: {
             locale: 'es-ES',
@@ -1640,6 +1788,7 @@
             coverSubtitle: 'Inicia sesión con tu cuenta de Google para abrir tu agenda',
             googleBtn: 'Entrar con Google',
             agendaOf: 'Agenda de',
+            contactsBtn: 'Contactos',
             importBtn: 'Importar',
             customizeBtn: 'Personalizar',
             newBookingBtn: 'Nueva Cita',
@@ -1667,11 +1816,24 @@
             optPersonal: 'Bolígrafo Verde (Personal)',
             optUrgent: 'Bolígrafo Rojo (Prioritario)',
             lblNotes: 'Notas:',
+            lblShareEmail: 'Compartir por Correo (opcional):',
+            btnManageContacts: 'Gestionar',
+            optShareNone: 'No enviar ahora (solo guardar)',
+            optShareGmail: 'Guardar y enviar por Gmail',
+            optShareMailtoIcs: 'Guardar, abrir App de Correo + descargar invitación .ics',
+            btnSendNow: 'Enviar Correo',
             btnCancel: 'Cancelar',
             btnClose: 'Cerrar',
             btnDelete: 'Eliminar',
             btnSaveBooking: 'Escribir Cita',
             btnUpdateBooking: 'Guardar Cambios',
+            modalContactsTitle: 'Lista de Contactos',
+            contactsDesc: 'Guarda tus contactos frecuentes para seleccionarlos rápidamente al compartir una cita.',
+            lblContactName: 'Nombre:',
+            lblContactEmail: 'Correo electrónico:',
+            btnAddContact: 'Añadir Contacto',
+            noContactsYet: 'Aún no tienes contactos guardados.',
+            noContactsHint: 'Sin contactos guardados. Haz clic en "Gestionar" para añadir.',
             modalImportTitle: 'Recibir de Outlook / Gmail',
             importDesc: 'Importa invitaciones de correo (.ics) de Outlook o Google Calendar, o sincroniza un enlace iCal secreto.',
             lblIcsFile: '1. Archivo de Invitación (.ics):',
@@ -1704,7 +1866,15 @@
             synced: '✓ sincronizado',
             syncing: '↻ sincronizando...',
             saving: '↻ guardando...',
-            saved: '✓ guardado'
+            saved: '✓ guardado',
+            emailSubjectPrefix: 'Compartir cita:',
+            emailGreeting: 'Hola,',
+            emailIntro: 'Comparto contigo los detalles de esta cita programada:',
+            emailTitleLbl: 'Compromiso:',
+            emailDateLbl: 'Fecha:',
+            emailTimeLbl: 'Hora:',
+            emailNotesLbl: 'Notas:',
+            emailFooter: 'Saludos,'
         }
     };
 
@@ -1725,6 +1895,7 @@
     let ownerDisplay = '';
     let ownerKey = '';
     let bookings = [];
+    let contacts = [];
     let pageStickers = [];
     let editingBookingId = null;
 
@@ -1778,6 +1949,7 @@
 
         renderStickerCatalog();
         renderPlacedStickers();
+        renderContactsUI();
     }
 
     function applyVisualPreferences() {
@@ -1815,6 +1987,273 @@
             }
         });
     });
+
+    // ================= SUPABASE + LOCAL FALLBACK: CONTACTOS =================
+    function getContactsLocalKey() {
+        return `agenda_contacts_${ownerKey || 'default'}`;
+    }
+
+    async function loadContactsFromSupabase() {
+        if (!ownerKey) return;
+        const { data, error } = await supabase
+            .from('agenda_contactos')
+            .select('*')
+            .eq('utilizador_chave', ownerKey)
+            .order('nome', { ascending: true });
+
+        if (!error && data) {
+            contacts = data;
+            localStorage.setItem(getContactsLocalKey(), JSON.stringify(contacts));
+        } else {
+            // Fallback localStorage caso a tabela agenda_contactos ainda não exista no Supabase
+            try {
+                contacts = JSON.parse(localStorage.getItem(getContactsLocalKey()) || '[]');
+            } catch (_) {
+                contacts = [];
+            }
+        }
+        renderContactsUI();
+    }
+
+    async function addContact(nome, email) {
+        if (!ownerKey) return;
+        const cleanName = nome.trim();
+        const cleanEmail = email.trim().toLowerCase();
+        if (!cleanName || !cleanEmail) return;
+
+        // Evita duplicados pelo mesmo e-mail
+        if (contacts.some(c => c.email.toLowerCase() === cleanEmail)) return;
+
+        syncStatus.textContent = t('saving');
+        const { data, error } = await supabase
+            .from('agenda_contactos')
+            .insert([{
+                utilizador_chave: ownerKey,
+                nome: cleanName,
+                email: cleanEmail
+            }])
+            .select()
+            .single();
+
+        if (!error && data) {
+            contacts.push(data);
+        } else {
+            contacts.push({ id: Date.now(), nome: cleanName, email: cleanEmail });
+        }
+
+        contacts.sort((a, b) => a.nome.localeCompare(b.nome));
+        localStorage.setItem(getContactsLocalKey(), JSON.stringify(contacts));
+        syncStatus.textContent = t('saved');
+        renderContactsUI();
+    }
+
+    async function deleteContact(id) {
+        contacts = contacts.filter(c => String(c.id) !== String(id));
+        localStorage.setItem(getContactsLocalKey(), JSON.stringify(contacts));
+        renderContactsUI();
+
+        if (ownerKey) {
+            await supabase
+                .from('agenda_contactos')
+                .delete()
+                .eq('id', id)
+                .eq('utilizador_chave', ownerKey);
+        }
+    }
+
+    function renderContactsUI() {
+        // 1. Renderiza no Modal de Gestão de Contactos
+        const listEl = document.getElementById('contactsListContainer');
+        if (listEl) {
+            if (contacts.length === 0) {
+                listEl.innerHTML = `<div style="text-align: center; color: #64748b; padding: 14px;">${t('noContactsYet')}</div>`;
+            } else {
+                listEl.innerHTML = contacts.map(c => `
+                    <div class="contact-row">
+                        <div>
+                            <strong style="color: var(--ink-blue);">${escapeHTML(c.nome)}</strong>
+                            <div style="font-size: 0.9rem; color: #475569;">${escapeHTML(c.email)}</div>
+                        </div>
+                        <button type="button" class="icon-btn del" data-del-contact="${c.id}" title="${t('btnDelete')}">✕</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // 2. Renderiza os chips clicáveis dentro do Modal de Envio de Compromisso
+        renderModalContactChips();
+    }
+
+    function renderModalContactChips() {
+        const chipsContainer = document.getElementById('modalContactChips');
+        const inputEl = document.getElementById('evShareEmails');
+        if (!chipsContainer || !inputEl) return;
+
+        if (contacts.length === 0) {
+            chipsContainer.innerHTML = `<span style="font-size: 0.85rem; color: #64748b;">${t('noContactsHint')}</span>`;
+            return;
+        }
+
+        const currentEmails = inputEl.value
+            .split(',')
+            .map(e => e.trim().toLowerCase())
+            .filter(Boolean);
+
+        chipsContainer.innerHTML = contacts.map(c => {
+            const isSelected = currentEmails.includes(c.email.toLowerCase());
+            return `
+                <button type="button" class="contact-chip ${isSelected ? 'selected' : ''}" data-chip-email="${escapeHTML(c.email)}" title="${escapeHTML(c.email)}">
+                    ${isSelected ? '✓' : '+'} ${escapeHTML(c.nome)}
+                </button>
+            `;
+        }).join('');
+    }
+
+    // Eventos do Modal de Contactos
+    const contactsModal = document.getElementById('contactsModal');
+
+    document.getElementById('btnOpenContacts').addEventListener('click', () => {
+        renderContactsUI();
+        contactsModal.classList.add('open');
+        setTimeout(() => document.getElementById('contactName').focus(), 50);
+    });
+
+    document.getElementById('btnQuickAddContact').addEventListener('click', () => {
+        renderContactsUI();
+        contactsModal.classList.add('open');
+        setTimeout(() => document.getElementById('contactName').focus(), 50);
+    });
+
+    document.getElementById('btnCloseContacts').addEventListener('click', () => {
+        contactsModal.classList.remove('open');
+    });
+
+    document.getElementById('contactForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('contactName');
+        const emailInput = document.getElementById('contactEmail');
+        await addContact(nameInput.value, emailInput.value);
+        nameInput.value = '';
+        emailInput.value = '';
+        nameInput.focus();
+    });
+
+    document.getElementById('contactsListContainer').addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-del-contact]');
+        if (!btn) return;
+        await deleteContact(btn.dataset.delContact);
+    });
+
+    // Clique nos chips de contacto no modal de compromisso para adicionar/remover e-mail
+    document.getElementById('modalContactChips').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-chip-email]');
+        if (!chip) return;
+
+        const targetEmail = chip.dataset.chipEmail.trim();
+        const inputEl = document.getElementById('evShareEmails');
+        let list = inputEl.value
+            .split(',')
+            .map(x => x.trim())
+            .filter(Boolean);
+
+        const idx = list.findIndex(x => x.toLowerCase() === targetEmail.toLowerCase());
+        if (idx !== -1) {
+            list.splice(idx, 1);
+        } else {
+            list.push(targetEmail);
+            // Se o método ainda estiver em "Não enviar agora", muda automaticamente para Gmail
+            const methodSelect = document.getElementById('evShareMethod');
+            if (methodSelect.value === 'none') {
+                methodSelect.value = 'gmail';
+            }
+        }
+
+        inputEl.value = list.join(', ');
+        renderModalContactChips();
+    });
+
+    document.getElementById('evShareEmails').addEventListener('input', () => {
+        renderModalContactChips();
+    });
+
+    // ================= PARTILHA & ENVIO DE COMPROMISSO POR E-MAIL (.ICS / GMAIL / MAILTO) =================
+    function buildEmailContent(evData) {
+        const loc = t('locale');
+        const dateObj = new Date(`${evData.data_compromisso}T${formatTimeShort(evData.hora_compromisso)}:00`);
+        const formattedDate = dateObj.toLocaleDateString(loc, {
+            weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric'
+        });
+        const formattedTime = formatTimeShort(evData.hora_compromisso);
+
+        const subject = `${t('emailSubjectPrefix')} ${evData.titulo} (${formattedDate})`;
+        const lines = [
+            t('emailGreeting'),
+            '',
+            t('emailIntro'),
+            '',
+            `• ${t('emailTitleLbl')} ${evData.titulo}`,
+            `• ${t('emailDateLbl')} ${formattedDate}`,
+            `• ${t('emailTimeLbl')} ${formattedTime}`,
+            evData.notas ? `• ${t('emailNotesLbl')} ${evData.notas}` : null,
+            '',
+            t('emailFooter'),
+            ownerDisplay || ''
+        ].filter(line => line !== null);
+
+        return {
+            subject,
+            body: lines.join('\n')
+        };
+    }
+
+    function downloadEventIcs(evData) {
+        const timeClean = formatTimeShort(evData.hora_compromisso);
+        const start = new Date(`${evData.data_compromisso}T${timeClean}:00`);
+        const end = new Date(start.getTime() + 60 * 60 * 1000); // +1 hora padrão
+
+        const toIcsUTC = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+        const escapeIcs = (str) => (str || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+
+        const icsContent = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Agenda Caderno//PT',
+            'METHOD:PUBLISH',
+            'BEGIN:VEVENT',
+            `UID:caderno-${Date.now()}@andrepe.pt`,
+            `DTSTAMP:${toIcsUTC(new Date())}`,
+            `DTSTART:${toIcsUTC(start)}`,
+            `DTEND:${toIcsUTC(end)}`,
+            `SUMMARY:${escapeIcs(evData.titulo)}`,
+            evData.notas ? `DESCRIPTION:${escapeIcs(evData.notas)}` : '',
+            'END:VEVENT',
+            'END:VCALENDAR'
+        ].filter(Boolean).join('\r\n');
+
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${evData.titulo.replace(/[^a-zA-Z0-9_-]/g, '_') || 'compromisso'}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function dispatchEventEmail(evData, emailsRaw, method) {
+        const recipients = (emailsRaw || '').trim();
+        const { subject, body } = buildEmailContent(evData);
+
+        if (method === 'gmail') {
+            const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(recipients)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+        } else if (method === 'mailto_ics') {
+            downloadEventIcs(evData);
+            const mailtoUrl = `mailto:${encodeURIComponent(recipients)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            window.location.href = mailtoUrl;
+        }
+    }
 
     // ================= SUPABASE: PREFERÊNCIAS & ELEMENTOS FUTUROS =================
     async function loadPreferencesFromSupabase() {
@@ -2117,7 +2556,6 @@
         e.preventDefault();
         notebook.classList.remove('drag-over');
 
-        // 1. Caso seja um ficheiro .ics do Outlook/Gmail arrastado para a agenda
         if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
             const file = e.dataTransfer.files[0];
             if (file.name.toLowerCase().endsWith('.ics')) {
@@ -2127,7 +2565,6 @@
             }
         }
 
-        // 2. Caso seja um sticker arrastado para a posição exata do cursor
         try {
             const payload = JSON.parse(e.dataTransfer.getData('text/plain'));
             if (payload && payload.emoji) {
@@ -2218,7 +2655,7 @@
                 if (!ev.startDate) return;
 
                 const uid = ev.uid || `${ev.summary}_${ev.startDate.toString()}`;
-                if (existingUids.has(uid)) return; // Evita importar o mesmo convite duas vezes
+                if (existingUids.has(uid)) return;
 
                 const jsDate = ev.startDate.toJSDate();
                 const dateISO = formatDateISO(jsDate);
@@ -2256,7 +2693,6 @@
                 .select();
 
             if (error) {
-                // Fallback caso as colunas origem/uid_externo ainda não tenham sido criadas no Supabase
                 const fallbackPayloads = newPayloads.map(({ origem, uid_externo, ...rest }) => rest);
                 const retry = await supabase.from('agenda_compromissos').insert(fallbackPayloads).select();
                 if (retry.error) throw retry.error;
@@ -2304,6 +2740,7 @@
             }
 
             await loadPreferencesFromSupabase();
+            await loadContactsFromSupabase();
             const ok = await loadBookingsFromSupabase();
             await loadStickersFromSupabase();
             btnGoogleLogin.disabled = false;
@@ -2316,6 +2753,7 @@
             ownerDisplay = '';
             ownerKey = '';
             bookings = [];
+            contacts = [];
             pageStickers = [];
             userAvatar.style.display = 'none';
             btnGoogleLogin.disabled = false;
@@ -2327,7 +2765,7 @@
         await signOut(auth);
     });
 
-    // ================= OPERAÇÕES SUPABASE: COMPROMISSOS (CRIAR & EDITAR) =================
+    // ================= OPERAÇÕES SUPABASE: COMPROMISSOS (CRIAR, EDITAR & PARTILHAR) =================
     async function loadBookingsFromSupabase() {
         if (!ownerKey) return false;
         syncStatus.textContent = t('syncing');
@@ -2368,8 +2806,10 @@
             notas: document.getElementById('evNotes').value.trim() || null
         };
 
+        const shareEmails = document.getElementById('evShareEmails').value.trim();
+        const shareMethod = document.getElementById('evShareMethod').value;
+
         if (editingBookingId) {
-            // MODO EDIÇÃO (UPDATE)
             const { data, error } = await supabase
                 .from('agenda_compromissos')
                 .update(baseFields)
@@ -2389,7 +2829,6 @@
             const idx = bookings.findIndex(b => b.id === editingBookingId);
             if (idx !== -1 && data) bookings[idx] = data;
         } else {
-            // MODO CRIAÇÃO (INSERT)
             const payload = {
                 ...baseFields,
                 utilizador: ownerDisplay,
@@ -2418,6 +2857,11 @@
         syncStatus.textContent = t('saved');
         closeModal();
         render();
+
+        // Executa a partilha por e-mail se selecionada
+        if (shareMethod !== 'none') {
+            dispatchEventEmail(baseFields, shareEmails, shareMethod);
+        }
     }
 
     async function toggleDone(id) {
@@ -2517,17 +2961,22 @@
         document.getElementById('bookingModalTitle').textContent = t('modalBookingTitle');
         document.getElementById('btnSaveBooking').textContent = t('btnSaveBooking');
         document.getElementById('btnDeleteInModal').style.display = 'none';
+        document.getElementById('btnShareDirectInModal').style.display = 'none';
 
         document.getElementById('evDate').value = presetDate || formatDateISO(currentDate);
         document.getElementById('evTime').value = presetTime;
         document.getElementById('evCategory').value = 'trabalho';
         document.getElementById('evTitle').value = '';
         document.getElementById('evNotes').value = '';
+        document.getElementById('evShareEmails').value = '';
+        document.getElementById('evShareMethod').value = 'none';
+        renderModalContactChips();
+
         document.getElementById('bookingModal').classList.add('open');
         setTimeout(() => document.getElementById('evTitle').focus(), 50);
     }
 
-    function openEditModal(id) {
+    function openEditModal(id, autoFocusEmail = false) {
         const ev = bookings.find(b => b.id === id);
         if (!ev) return;
 
@@ -2535,15 +2984,25 @@
         document.getElementById('bookingModalTitle').textContent = t('modalEditBookingTitle');
         document.getElementById('btnSaveBooking').textContent = t('btnUpdateBooking');
         document.getElementById('btnDeleteInModal').style.display = 'inline-block';
+        document.getElementById('btnShareDirectInModal').style.display = 'inline-block';
 
         document.getElementById('evTitle').value = ev.titulo || '';
         document.getElementById('evDate').value = ev.data_compromisso;
         document.getElementById('evTime').value = formatTimeShort(ev.hora_compromisso);
         document.getElementById('evCategory').value = ev.categoria || 'trabalho';
         document.getElementById('evNotes').value = ev.notas || '';
+        document.getElementById('evShareEmails').value = '';
+        document.getElementById('evShareMethod').value = autoFocusEmail ? 'gmail' : 'none';
+        renderModalContactChips();
 
         document.getElementById('bookingModal').classList.add('open');
-        setTimeout(() => document.getElementById('evTitle').focus(), 50);
+        setTimeout(() => {
+            if (autoFocusEmail) {
+                document.getElementById('evShareEmails').focus();
+            } else {
+                document.getElementById('evTitle').focus();
+            }
+        }, 50);
     }
 
     function closeModal() {
@@ -2556,6 +3015,21 @@
         const idToDelete = editingBookingId;
         closeModal();
         await deleteBooking(idToDelete);
+    });
+
+    document.getElementById('btnShareDirectInModal').addEventListener('click', () => {
+        const currentFormEv = {
+            titulo: document.getElementById('evTitle').value.trim(),
+            data_compromisso: document.getElementById('evDate').value,
+            hora_compromisso: document.getElementById('evTime').value,
+            notas: document.getElementById('evNotes').value.trim()
+        };
+        const emails = document.getElementById('evShareEmails').value.trim();
+        const method = document.getElementById('evShareMethod').value === 'none'
+            ? 'gmail'
+            : document.getElementById('evShareMethod').value;
+
+        dispatchEventEmail(currentFormEv, emails, method);
     });
 
     document.getElementById('btnOpenModal').addEventListener('click', () => openModal());
@@ -2645,6 +3119,7 @@
                                     ${ev.notas ? `<div class="event-desc" style="font-size:0.92rem; color:#555;">${escapeHTML(ev.notas)}</div>` : ''}
                                 </div>
                                 <div class="event-actions">
+                                    <button class="icon-btn share" data-action="share" data-id="${ev.id}" title="Enviar por e-mail">✉️</button>
                                     <button class="icon-btn check" data-action="toggle" data-id="${ev.id}" title="Concluir">✓</button>
                                     <button class="icon-btn del" data-action="delete" data-id="${ev.id}" title="Eliminar">✕</button>
                                 </div>
@@ -2715,7 +3190,10 @@
                                 <span class="chip-text" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                                     <strong>${formatTimeShort(ev.hora_compromisso)}</strong> ${escapeHTML(ev.titulo)}
                                 </span>
-                                <span data-action="delete" data-id="${ev.id}" style="color: var(--ink-red); font-weight: bold; cursor: pointer; padding-left: 2px;">✕</span>
+                                <span style="display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;">
+                                    <span data-action="share" data-id="${ev.id}" title="Enviar por e-mail" style="cursor: pointer;">✉️</span>
+                                    <span data-action="delete" data-id="${ev.id}" style="color: var(--ink-red); font-weight: bold; cursor: pointer;">✕</span>
+                                </span>
                             </div>
                         `).join('')}
                     </div>
@@ -2773,7 +3251,10 @@
         const action = target.dataset.action;
         if (action === 'edit') {
             e.stopPropagation();
-            openEditModal(Number(target.dataset.id));
+            openEditModal(Number(target.dataset.id), false);
+        } else if (action === 'share') {
+            e.stopPropagation();
+            openEditModal(Number(target.dataset.id), true);
         } else if (action === 'toggle') {
             e.stopPropagation();
             toggleDone(Number(target.dataset.id));
