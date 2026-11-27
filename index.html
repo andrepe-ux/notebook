@@ -190,27 +190,45 @@
             text-align: center;
         }
 
-        /* Stickers Colados na Folha do Caderno */
-        .placed-stickers-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 12px;
-            min-height: 8px;
+        /* ================= STICKERS LIVRES NA FOLHA DO CADERNO ================= */
+        .free-stickers-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 28;
+            overflow: hidden;
+            border-radius: 4px 16px 16px 4px;
         }
 
         .pasted-sticker {
-            position: relative;
-            background: #ffffff;
+            position: absolute;
+            pointer-events: auto;
+            background: rgba(255, 255, 255, 0.96);
             border: 2.5px solid #ffffff;
             outline: 1.5px dashed #94a3b8;
             border-radius: 16px;
-            padding: 4px 12px 4px 10px;
+            padding: 4px 11px 4px 9px;
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            box-shadow: 3px 4px 8px rgba(0, 0, 0, 0.22);
+            box-shadow: 3px 5px 10px rgba(0, 0, 0, 0.25);
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
             animation: popSticker 0.22s ease-out;
+            transition: box-shadow 0.15s ease;
+        }
+
+        .pasted-sticker:hover {
+            z-index: 35;
+            box-shadow: 5px 8px 16px rgba(0, 0, 0, 0.32);
+        }
+
+        .pasted-sticker.dragging {
+            cursor: grabbing;
+            opacity: 0.92;
+            z-index: 55;
+            box-shadow: 8px 12px 22px rgba(0, 0, 0, 0.38);
         }
 
         @keyframes popSticker {
@@ -809,6 +827,11 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            cursor: pointer;
+        }
+
+        .mini-event:hover {
+            background: rgba(164, 194, 244, 0.45);
         }
 
         .mini-event.done {
@@ -910,6 +933,11 @@
             align-items: center;
             gap: 4px;
             box-shadow: 1px 1px 0 rgba(0,0,0,0.1);
+            cursor: pointer;
+        }
+
+        .wh-event-chip:hover {
+            background: #f0f6ff;
         }
 
         .wh-event-chip.cat-pessoal { border-left-color: var(--ink-green); }
@@ -962,6 +990,13 @@
             gap: 10px;
             width: 100%;
             box-shadow: 2px 2px 0 rgba(26, 54, 93, 0.2);
+            cursor: pointer;
+            transition: transform 0.1s, background 0.12s;
+        }
+
+        .event-card:hover {
+            transform: translateY(-1px);
+            background: #f8fbff;
         }
 
         .event-card.cat-trabalho { border-color: var(--ink-blue); }
@@ -974,6 +1009,17 @@
             text-decoration-color: var(--ink-red);
             text-decoration-thickness: 2px;
             opacity: 0.65;
+        }
+
+        .ext-badge {
+            font-size: 0.75rem;
+            padding: 1px 6px;
+            border-radius: 8px;
+            background: #e0e7ff;
+            color: #1e3a8a;
+            border: 1px solid #93c5fd;
+            margin-left: 6px;
+            vertical-align: middle;
         }
 
         .event-actions {
@@ -999,7 +1045,7 @@
         .icon-btn.check { color: var(--ink-green); }
         .icon-btn.del { color: var(--ink-red); }
 
-        /* Modais (Nova Marcação & Personalização) */
+        /* Modais (Nova Marcação, Importação & Personalização) */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -1051,6 +1097,22 @@
             border: 2px solid var(--ink-blue);
             border-radius: 10px 120px 10px 120px / 120px 10px 120px 10px;
             outline: none;
+        }
+
+        .drop-ics-zone {
+            border: 2.5px dashed var(--ink-blue);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.85);
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .drop-ics-zone:hover,
+        .drop-ics-zone.dragover {
+            background: #eef4ff;
+            border-color: var(--ink-red);
         }
 
         .swatch-row {
@@ -1229,6 +1291,9 @@
         <div class="notebook" id="notebook">
             <div class="page-flip-overlay" id="pageFlipOverlay" aria-hidden="true"></div>
 
+            <!-- Camada de Stickers Posicionáveis em Qualquer Ponto da Folha -->
+            <div class="free-stickers-layer" id="freeStickersLayer"></div>
+
             <div class="rings" aria-hidden="true">
                 <div class="ring"></div><div class="ring"></div><div class="ring"></div>
                 <div class="ring"></div><div class="ring"></div><div class="ring"></div>
@@ -1246,14 +1311,12 @@
                         <button type="button" class="lang-btn active" data-lang="pt">PT</button>
                         <button type="button" class="lang-btn" data-lang="es">ESP</button>
                     </div>
+                    <button class="btn" id="btnOpenImport" title="Receber compromissos Outlook / Gmail">📥 <span data-i18n="importBtn">Importar</span></button>
                     <button class="btn" id="btnOpenCustom" title="Personalizar caderno">🎨 <span data-i18n="customizeBtn">Personalizar</span></button>
                     <button class="btn btn-new" id="btnOpenModal">+ <span data-i18n="newBookingBtn">Nova Marcação</span></button>
                     <button class="btn" id="btnCloseCover">🔒 <span data-i18n="closeCoverBtn">Fechar Capa</span></button>
                 </div>
             </header>
-
-            <!-- Stickers Colados nesta página (sincronizados com Supabase) -->
-            <div class="placed-stickers-bar" id="placedStickersBar"></div>
 
             <!-- Bloco de Elementos Futuros (Próximos Compromissos + Notas Futuras) -->
             <section class="future-strip" id="futureStrip">
@@ -1298,15 +1361,15 @@
     <!-- BANDEJA LATERAL DE STICKERS ENGRAÇADOS -->
     <aside class="sticker-tray" id="stickerTray" aria-label="Stickers decorativos">
         <div class="sticker-tray-title">✨ Stickers</div>
-        <p class="sticker-tray-hint" data-i18n="stickerHint">Clica ou arrasta para colar (guarda na DB)</p>
+        <p class="sticker-tray-hint" data-i18n="stickerHint">Arrasta para qualquer ponto da folha</p>
         <div class="sticker-list" id="stickerList"></div>
     </aside>
 </div>
 
-<!-- MODAL: ADICIONAR MARCAÇÃO -->
+<!-- MODAL: ADICIONAR / EDITAR MARCAÇÃO -->
 <div class="modal-overlay" id="bookingModal">
     <div class="modal-paper">
-        <h2 style="font-family: 'Caveat', cursive; font-size: 2rem; color: var(--ink-red); margin-bottom: 12px;" data-i18n="modalBookingTitle">
+        <h2 id="bookingModalTitle" style="font-family: 'Caveat', cursive; font-size: 2rem; color: var(--ink-red); margin-bottom: 12px;">
             Apontar no Caderno
         </h2>
         <form id="bookingForm">
@@ -1334,13 +1397,59 @@
             </div>
             <div class="form-group">
                 <label data-i18n="lblNotes">Notas:</label>
-                <textarea id="evNotes" rows="2" placeholder="Observações rápidas..."></textarea>
+                <textarea id="evNotes" rows="3" placeholder="Observações rápidas..."></textarea>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn" id="btnCancelModal" data-i18n="btnCancel">Cancelar</button>
-                <button type="submit" class="btn btn-new" id="btnSaveBooking" data-i18n="btnSaveBooking">Escrever Marcação</button>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <button type="button" class="btn" id="btnDeleteInModal" style="display: none; border-color: var(--ink-red); color: var(--ink-red);" data-i18n="btnDelete">Eliminar</button>
+                <div style="display: flex; gap: 10px; margin-left: auto;">
+                    <button type="button" class="btn" id="btnCancelModal" data-i18n="btnCancel">Cancelar</button>
+                    <button type="submit" class="btn btn-new" id="btnSaveBooking">Escrever Marcação</button>
+                </div>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- MODAL: RECEBER COMPROMISSOS EXTERNOS (OUTLOOK / GMAIL) -->
+<div class="modal-overlay" id="importModal">
+    <div class="modal-paper">
+        <h2 style="font-family: 'Caveat', cursive; font-size: 2.1rem; color: var(--ink-blue); margin-bottom: 10px;">
+            📥 <span data-i18n="modalImportTitle">Receber do Outlook / Gmail</span>
+        </h2>
+        <p style="font-size: 0.98rem; color: #475569; margin-bottom: 14px;" data-i18n="importDesc">
+            Importa convites de email (.ics) do Outlook ou Google Calendar, ou sincroniza um link iCal secreto.
+        </p>
+
+        <div class="form-group">
+            <label data-i18n="lblIcsFile">1. Ficheiro de Convite (.ics):</label>
+            <div class="drop-ics-zone" id="dropIcsZone">
+                <div style="font-size: 1.6rem;">📅</div>
+                <div style="font-weight: bold; color: var(--ink-blue);" data-i18n="dropIcsPrompt">
+                    Clica para escolher ou arrasta o ficheiro .ics aqui
+                </div>
+                <div style="font-size: 0.85rem; color: #64748b; margin-top: 4px;" data-i18n="dropIcsHint">
+                    (Também podes arrastar o .ics diretamente para cima do caderno)
+                </div>
+                <input type="file" id="icsFileInput" accept=".ics,text/calendar" style="display: none;">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label data-i18n="lblIcsUrl">2. Ou Link Secreto iCal (Outlook / Google):</label>
+            <div style="display: flex; gap: 8px;">
+                <input type="url" id="icsUrlInput" placeholder="https://outlook.office365.com/.../calendar.ics">
+                <button type="button" class="btn btn-new" id="btnFetchIcsUrl" data-i18n="btnSyncUrl">Sincronizar</button>
+            </div>
+            <small style="color: #64748b; font-size: 0.82rem; display: block; margin-top: 4px;" data-i18n="icsUrlNote">
+                Nota: Links diretos do Google/Outlook podem exigir proxy CORS se bloqueados pelo navegador.
+            </small>
+        </div>
+
+        <div id="importFeedback" style="font-weight: bold; color: var(--ink-green); min-height: 24px; margin-top: 8px;"></div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn" id="btnCloseImport" data-i18n="btnClose">Fechar</button>
+        </div>
     </div>
 </div>
 
@@ -1414,6 +1523,9 @@
     </div>
 </div>
 
+<!-- Biblioteca ligera para ler ficheiros .ics (Outlook / Gmail) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ical.js/1.5.0/ical.min.js"></script>
+
 <script type="module">
     // 1. FIREBASE (project-901674472381 / notebook-8e496)
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
@@ -1456,6 +1568,7 @@
             coverSubtitle: 'Entra com a tua conta Google para abrir a tua agenda',
             googleBtn: 'Entrar com Google',
             agendaOf: 'Agenda de',
+            importBtn: 'Importar',
             customizeBtn: 'Personalizar',
             newBookingBtn: 'Nova Marcação',
             closeCoverBtn: 'Fechar Capa',
@@ -1471,8 +1584,9 @@
             viewMonth: 'Mês',
             prevPage: 'Página anterior',
             turnPage: 'Virar folha',
-            stickerHint: 'Clica ou arrasta para colar (guarda na DB)',
+            stickerHint: 'Arrasta para qualquer ponto da folha',
             modalBookingTitle: 'Apontar no Caderno',
+            modalEditBookingTitle: 'Editar Marcação',
             lblTitle: 'Título / Compromisso:',
             lblDate: 'Data:',
             lblTime: 'Hora:',
@@ -1482,7 +1596,20 @@
             optUrgent: 'Caneta Vermelha (Prioritário)',
             lblNotes: 'Notas:',
             btnCancel: 'Cancelar',
+            btnClose: 'Fechar',
+            btnDelete: 'Eliminar',
             btnSaveBooking: 'Escrever Marcação',
+            btnUpdateBooking: 'Guardar Alterações',
+            modalImportTitle: 'Receber do Outlook / Gmail',
+            importDesc: 'Importa convites de email (.ics) do Outlook ou Google Calendar, ou sincroniza um link iCal secreto.',
+            lblIcsFile: '1. Ficheiro de Convite (.ics):',
+            dropIcsPrompt: 'Clica para escolher ou arrasta o ficheiro .ics aqui',
+            dropIcsHint: '(Também podes arrastar o .ics diretamente para cima do caderno)',
+            lblIcsUrl: '2. Ou Link Secreto iCal (Outlook / Google):',
+            btnSyncUrl: 'Sincronizar',
+            icsUrlNote: 'Nota: Links diretos do Google/Outlook podem exigir proxy CORS se bloqueados pelo navegador.',
+            importSuccess: 'compromisso(s) importado(s) com sucesso!',
+            importEmpty: 'Nenhum evento encontrado no ficheiro .ics.',
             modalCustomTitle: 'Personalizar Caderno',
             lblCoverColor: 'Cor da Capa Dura:',
             lblPaperStyle: 'Estilo das Folhas:',
@@ -1513,6 +1640,7 @@
             coverSubtitle: 'Inicia sesión con tu cuenta de Google para abrir tu agenda',
             googleBtn: 'Entrar con Google',
             agendaOf: 'Agenda de',
+            importBtn: 'Importar',
             customizeBtn: 'Personalizar',
             newBookingBtn: 'Nueva Cita',
             closeCoverBtn: 'Cerrar Tapa',
@@ -1528,8 +1656,9 @@
             viewMonth: 'Mes',
             prevPage: 'Página anterior',
             turnPage: 'Pasar página',
-            stickerHint: 'Haz clic o arrastra para pegar (guarda en BD)',
+            stickerHint: 'Arrastra a cualquier punto de la hoja',
             modalBookingTitle: 'Apuntar en el Cuaderno',
+            modalEditBookingTitle: 'Editar Cita',
             lblTitle: 'Título / Compromiso:',
             lblDate: 'Fecha:',
             lblTime: 'Hora:',
@@ -1539,7 +1668,20 @@
             optUrgent: 'Bolígrafo Rojo (Prioritario)',
             lblNotes: 'Notas:',
             btnCancel: 'Cancelar',
+            btnClose: 'Cerrar',
+            btnDelete: 'Eliminar',
             btnSaveBooking: 'Escribir Cita',
+            btnUpdateBooking: 'Guardar Cambios',
+            modalImportTitle: 'Recibir de Outlook / Gmail',
+            importDesc: 'Importa invitaciones de correo (.ics) de Outlook o Google Calendar, o sincroniza un enlace iCal secreto.',
+            lblIcsFile: '1. Archivo de Invitación (.ics):',
+            dropIcsPrompt: 'Haz clic para elegir o arrastra el archivo .ics aquí',
+            dropIcsHint: '(También puedes arrastrar el .ics directamente sobre el cuaderno)',
+            lblIcsUrl: '2. O Enlace Secreto iCal (Outlook / Google):',
+            btnSyncUrl: 'Sincronizar',
+            icsUrlNote: 'Nota: Los enlaces directos pueden requerir proxy CORS si el navegador los bloquea.',
+            importSuccess: 'cita(s) importada(s) correctamente!',
+            importEmpty: 'No se encontraron eventos en el archivo .ics.',
             modalCustomTitle: 'Personalizar Cuaderno',
             lblCoverColor: 'Color de la Tapa Dura:',
             lblPaperStyle: 'Estilo de las Hojas:',
@@ -1584,6 +1726,7 @@
     let ownerKey = '';
     let bookings = [];
     let pageStickers = [];
+    let editingBookingId = null;
 
     let userPrefs = {
         idioma: localStorage.getItem('agenda_lang') || 'pt',
@@ -1634,6 +1777,7 @@
         });
 
         renderStickerCatalog();
+        renderPlacedStickers();
     }
 
     function applyVisualPreferences() {
@@ -1660,7 +1804,6 @@
         `).join('');
     }
 
-    // Troca rápida PT / ESP (capa ou cabeçalho)
     document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.addEventListener('click', async () => {
             userPrefs.idioma = btn.dataset.lang;
@@ -1724,7 +1867,6 @@
         syncStatus.textContent = error ? '⚠ erro' : t('saved');
     }
 
-    // Auto-save das Metas & Apontamentos Futuros ao digitar
     let futureSaveTimer = null;
     document.getElementById('futureNotesInput').addEventListener('input', (e) => {
         userPrefs.notas_futuras = e.target.value;
@@ -1781,7 +1923,7 @@
         await savePreferencesToSupabase();
     });
 
-    // ================= SUPABASE: STICKERS NA BASE DE DADOS =================
+    // ================= SUPABASE: STICKERS LIVRES EM QUALQUER PARTE DA AGENDA =================
     function getStickerPageKey() {
         const dISO = formatDateISO(currentDate);
         return `${currentView}_${dISO.slice(0, 7)}`;
@@ -1803,10 +1945,12 @@
         }
     }
 
-    async function pasteStickerToSupabase(emoji, labelPt, labelEs) {
+    async function pasteStickerToSupabase(emoji, labelPt, labelEs, posX = null, posY = null) {
         if (!ownerKey) return;
         const pageKey = getStickerPageKey();
-        const angle = Number((Math.random() * 8 - 4).toFixed(1));
+        const angle = Number((Math.random() * 10 - 5).toFixed(1));
+        const finalX = posX !== null ? posX : Number((18 + Math.random() * 50).toFixed(2));
+        const finalY = posY !== null ? posY : Number((16 + Math.random() * 45).toFixed(2));
 
         syncStatus.textContent = t('saving');
         const { data, error } = await supabase
@@ -1817,7 +1961,9 @@
                 emoji,
                 label_pt: labelPt,
                 label_es: labelEs,
-                angulo: angle
+                angulo: angle,
+                pos_x: finalX,
+                pos_y: finalY
             }])
             .select()
             .single();
@@ -1827,6 +1973,18 @@
             renderPlacedStickers();
             syncStatus.textContent = t('saved');
         }
+    }
+
+    async function updateStickerPositionInSupabase(id, posX, posY) {
+        if (!ownerKey) return;
+        syncStatus.textContent = t('saving');
+        const { error } = await supabase
+            .from('agenda_stickers')
+            .update({ pos_x: posX, pos_y: posY })
+            .eq('id', id)
+            .eq('utilizador_chave', ownerKey);
+
+        syncStatus.textContent = error ? '⚠ erro' : t('saved');
     }
 
     async function removeStickerFromSupabase(id) {
@@ -1841,20 +1999,94 @@
     }
 
     function renderPlacedStickers() {
-        const bar = document.getElementById('placedStickersBar');
+        const layer = document.getElementById('freeStickersLayer');
+        if (!layer) return;
         const lang = userPrefs.idioma;
-        bar.innerHTML = pageStickers.map(s => `
-            <div class="pasted-sticker" style="transform: rotate(${s.angulo}deg);">
-                <span style="font-size: 1.4rem;">${s.emoji}</span>
-                <span style="font-family: 'Caveat', cursive; font-weight: 700; font-size: 1.15rem; color: var(--ink-blue);">
-                    ${escapeHTML(lang === 'es' ? s.label_es : s.label_pt)}
-                </span>
-                <button type="button" class="remove-sticker" data-sticker-id="${s.id}" title="Remover">✕</button>
-            </div>
-        `).join('');
+
+        layer.innerHTML = pageStickers.map((s, idx) => {
+            const x = s.pos_x ?? (14 + (idx * 15) % 65);
+            const y = s.pos_y ?? (12 + Math.floor(idx / 4) * 10);
+            return `
+                <div class="pasted-sticker" data-sticker-box="${s.id}" style="left: ${x}%; top: ${y}%; transform: rotate(${s.angulo || 0}deg);">
+                    <span style="font-size: 1.4rem;">${s.emoji}</span>
+                    <span style="font-family: 'Caveat', cursive; font-weight: 700; font-size: 1.15rem; color: var(--ink-blue);">
+                        ${escapeHTML(lang === 'es' ? s.label_es : s.label_pt)}
+                    </span>
+                    <button type="button" class="remove-sticker" data-sticker-id="${s.id}" title="Remover">✕</button>
+                </div>
+            `;
+        }).join('');
     }
 
-    // Delegação de clique e drag dos stickers
+    // Arrastar livremente qualquer sticker já colado para qualquer ponto da agenda
+    let activeFreeSticker = null;
+    let stickerMoved = false;
+    let stickerOffsetX = 0;
+    let stickerOffsetY = 0;
+
+    document.getElementById('freeStickersLayer').addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.remove-sticker')) return;
+        const el = e.target.closest('.pasted-sticker');
+        if (!el) return;
+
+        e.preventDefault();
+        activeFreeSticker = el;
+        stickerMoved = false;
+        el.classList.add('dragging');
+        el.setPointerCapture(e.pointerId);
+
+        const elRect = el.getBoundingClientRect();
+        stickerOffsetX = e.clientX - elRect.left;
+        stickerOffsetY = e.clientY - elRect.top;
+    });
+
+    document.getElementById('freeStickersLayer').addEventListener('pointermove', (e) => {
+        if (!activeFreeSticker) return;
+        stickerMoved = true;
+
+        const nbRect = notebook.getBoundingClientRect();
+        let xPercent = ((e.clientX - nbRect.left - stickerOffsetX) / nbRect.width) * 100;
+        let yPercent = ((e.clientY - nbRect.top - stickerOffsetY) / nbRect.height) * 100;
+
+        xPercent = Math.max(2, Math.min(86, Number(xPercent.toFixed(2))));
+        yPercent = Math.max(1, Math.min(92, Number(yPercent.toFixed(2))));
+
+        activeFreeSticker.style.left = `${xPercent}%`;
+        activeFreeSticker.style.top = `${yPercent}%`;
+
+        const id = Number(activeFreeSticker.dataset.stickerBox);
+        const item = pageStickers.find(s => s.id === id);
+        if (item) {
+            item.pos_x = xPercent;
+            item.pos_y = yPercent;
+        }
+    });
+
+    document.getElementById('freeStickersLayer').addEventListener('pointerup', async (e) => {
+        if (!activeFreeSticker) return;
+        const el = activeFreeSticker;
+        activeFreeSticker = null;
+        el.classList.remove('dragging');
+        try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+
+        if (stickerMoved) {
+            const id = Number(el.dataset.stickerBox);
+            const item = pageStickers.find(s => s.id === id);
+            if (item) {
+                await updateStickerPositionInSupabase(id, item.pos_x, item.pos_y);
+            }
+        }
+    });
+
+    document.getElementById('freeStickersLayer').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sticker-id]');
+        if (btn) {
+            e.stopPropagation();
+            removeStickerFromSupabase(Number(btn.dataset.stickerId));
+        }
+    });
+
+    // Clique ou arrasto da bandeja lateral para qualquer ponto da folha
     document.getElementById('stickerList').addEventListener('click', (e) => {
         const item = e.target.closest('.sticker-item');
         if (item) {
@@ -1881,21 +2113,169 @@
         notebook.classList.remove('drag-over');
     });
 
-    notebook.addEventListener('drop', (e) => {
+    notebook.addEventListener('drop', async (e) => {
         e.preventDefault();
         notebook.classList.remove('drag-over');
+
+        // 1. Caso seja um ficheiro .ics do Outlook/Gmail arrastado para a agenda
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            const file = e.dataTransfer.files[0];
+            if (file.name.toLowerCase().endsWith('.ics')) {
+                const text = await file.text();
+                await importIcsText(text, file.name);
+                return;
+            }
+        }
+
+        // 2. Caso seja um sticker arrastado para a posição exata do cursor
         try {
             const payload = JSON.parse(e.dataTransfer.getData('text/plain'));
             if (payload && payload.emoji) {
-                pasteStickerToSupabase(payload.emoji, payload.pt, payload.es);
+                const nbRect = notebook.getBoundingClientRect();
+                const posX = Math.max(2, Math.min(86, Number((((e.clientX - nbRect.left) / nbRect.width) * 100).toFixed(2))));
+                const posY = Math.max(1, Math.min(92, Number((((e.clientY - nbRect.top) / nbRect.height) * 100).toFixed(2))));
+                await pasteStickerToSupabase(payload.emoji, payload.pt, payload.es, posX, posY);
             }
         } catch (_) {}
     });
 
-    document.getElementById('placedStickersBar').addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-sticker-id]');
-        if (btn) removeStickerFromSupabase(Number(btn.dataset.stickerId));
+    // ================= RECEBER COMPROMISSOS EXTERNOS (OUTLOOK / GMAIL .ICS) =================
+    const importModal = document.getElementById('importModal');
+    const importFeedback = document.getElementById('importFeedback');
+
+    document.getElementById('btnOpenImport').addEventListener('click', () => {
+        importFeedback.textContent = '';
+        importModal.classList.add('open');
     });
+
+    document.getElementById('btnCloseImport').addEventListener('click', () => {
+        importModal.classList.remove('open');
+    });
+
+    const dropIcsZone = document.getElementById('dropIcsZone');
+    const icsFileInput = document.getElementById('icsFileInput');
+
+    dropIcsZone.addEventListener('click', () => icsFileInput.click());
+    dropIcsZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropIcsZone.classList.add('dragover');
+    });
+    dropIcsZone.addEventListener('dragleave', () => dropIcsZone.classList.remove('dragover'));
+    dropIcsZone.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropIcsZone.classList.remove('dragover');
+        const file = e.dataTransfer.files?.[0];
+        if (file) {
+            const text = await file.text();
+            await importIcsText(text, file.name);
+        }
+    });
+
+    icsFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const text = await file.text();
+        await importIcsText(text, file.name);
+        icsFileInput.value = '';
+    });
+
+    document.getElementById('btnFetchIcsUrl').addEventListener('click', async () => {
+        const url = document.getElementById('icsUrlInput').value.trim();
+        if (!url) return;
+        importFeedback.style.color = 'var(--ink-blue)';
+        importFeedback.textContent = t('syncing');
+
+        try {
+            const resp = await fetch(url);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const text = await resp.text();
+            await importIcsText(text, 'iCal URL');
+        } catch (err) {
+            importFeedback.style.color = 'var(--ink-red)';
+            importFeedback.textContent = `Erro CORS / Rede: ${err.message}. Exporta o .ics do Outlook/Gmail e arrasta-o acima.`;
+        }
+    });
+
+    async function importIcsText(icsRaw, sourceLabel = 'ics') {
+        if (!ownerKey) return;
+        try {
+            const jcalData = ICAL.parse(icsRaw);
+            const comp = new ICAL.Component(jcalData);
+            const vevents = comp.getAllSubcomponents('vevent');
+
+            if (!vevents.length) {
+                importFeedback.style.color = 'var(--ink-red)';
+                importFeedback.textContent = t('importEmpty');
+                return;
+            }
+
+            const existingUids = new Set(bookings.map(b => b.uid_externo).filter(Boolean));
+            const newPayloads = [];
+
+            vevents.forEach(vevent => {
+                const ev = new ICAL.Event(vevent);
+                if (!ev.startDate) return;
+
+                const uid = ev.uid || `${ev.summary}_${ev.startDate.toString()}`;
+                if (existingUids.has(uid)) return; // Evita importar o mesmo convite duas vezes
+
+                const jsDate = ev.startDate.toJSDate();
+                const dateISO = formatDateISO(jsDate);
+                const timeStr = ev.startDate.isDate
+                    ? '09:00'
+                    : `${String(jsDate.getHours()).padStart(2, '0')}:${String(jsDate.getMinutes()).padStart(2, '0')}`;
+
+                const locationText = ev.location ? `📍 ${ev.location}\n` : '';
+                const descText = ev.description ? ev.description.slice(0, 300) : '';
+
+                newPayloads.push({
+                    utilizador: ownerDisplay,
+                    utilizador_chave: ownerKey,
+                    titulo: ev.summary || 'Evento Externo',
+                    data_compromisso: dateISO,
+                    hora_compromisso: timeStr,
+                    categoria: 'trabalho',
+                    notas: (locationText + descText).trim() || null,
+                    cumprido: false,
+                    origem: 'externo',
+                    uid_externo: uid
+                });
+            });
+
+            if (newPayloads.length === 0) {
+                importFeedback.style.color = 'var(--ink-blue)';
+                importFeedback.textContent = `0 ${t('importSuccess')} (já existentes)`;
+                return;
+            }
+
+            syncStatus.textContent = t('saving');
+            const { data, error } = await supabase
+                .from('agenda_compromissos')
+                .insert(newPayloads)
+                .select();
+
+            if (error) {
+                // Fallback caso as colunas origem/uid_externo ainda não tenham sido criadas no Supabase
+                const fallbackPayloads = newPayloads.map(({ origem, uid_externo, ...rest }) => rest);
+                const retry = await supabase.from('agenda_compromissos').insert(fallbackPayloads).select();
+                if (retry.error) throw retry.error;
+                bookings.push(...(retry.data || []));
+            } else {
+                bookings.push(...(data || []));
+            }
+
+            bookings.sort((a, b) => a.data_compromisso.localeCompare(b.data_compromisso) || a.hora_compromisso.localeCompare(b.hora_compromisso));
+            syncStatus.textContent = t('saved');
+            importFeedback.style.color = 'var(--ink-green)';
+            importFeedback.textContent = `✓ ${newPayloads.length} ${t('importSuccess')}`;
+            render();
+        } catch (err) {
+            console.error('Erro ao importar .ics:', err);
+            importFeedback.style.color = 'var(--ink-red)';
+            importFeedback.textContent = 'Erro ao ler o ficheiro .ics: ' + err.message;
+        }
+    }
 
     // ================= LOGIN COM GOOGLE NA CAPA DURA =================
     btnGoogleLogin.addEventListener('click', async () => {
@@ -1947,7 +2327,7 @@
         await signOut(auth);
     });
 
-    // ================= OPERAÇÕES SUPABASE: COMPROMISSOS =================
+    // ================= OPERAÇÕES SUPABASE: COMPROMISSOS (CRIAR & EDITAR) =================
     async function loadBookingsFromSupabase() {
         if (!ownerKey) return false;
         syncStatus.textContent = t('syncing');
@@ -1980,32 +2360,60 @@
         btnSave.disabled = true;
         syncStatus.textContent = t('saving');
 
-        const payload = {
-            utilizador: ownerDisplay,
-            utilizador_chave: ownerKey,
+        const baseFields = {
             titulo: document.getElementById('evTitle').value.trim(),
             data_compromisso: document.getElementById('evDate').value,
             hora_compromisso: document.getElementById('evTime').value,
             categoria: document.getElementById('evCategory').value,
-            notas: document.getElementById('evNotes').value.trim() || null,
-            cumprido: false
+            notas: document.getElementById('evNotes').value.trim() || null
         };
 
-        const { data, error } = await supabase
-            .from('agenda_compromissos')
-            .insert([payload])
-            .select()
-            .single();
+        if (editingBookingId) {
+            // MODO EDIÇÃO (UPDATE)
+            const { data, error } = await supabase
+                .from('agenda_compromissos')
+                .update(baseFields)
+                .eq('id', editingBookingId)
+                .eq('utilizador_chave', ownerKey)
+                .select()
+                .single();
 
-        btnSave.disabled = false;
+            btnSave.disabled = false;
 
-        if (error) {
-            alert('Erro Supabase: ' + error.message);
-            syncStatus.textContent = '⚠ erro';
-            return;
+            if (error) {
+                alert('Erro Supabase: ' + error.message);
+                syncStatus.textContent = '⚠ erro';
+                return;
+            }
+
+            const idx = bookings.findIndex(b => b.id === editingBookingId);
+            if (idx !== -1 && data) bookings[idx] = data;
+        } else {
+            // MODO CRIAÇÃO (INSERT)
+            const payload = {
+                ...baseFields,
+                utilizador: ownerDisplay,
+                utilizador_chave: ownerKey,
+                cumprido: false
+            };
+
+            const { data, error } = await supabase
+                .from('agenda_compromissos')
+                .insert([payload])
+                .select()
+                .single();
+
+            btnSave.disabled = false;
+
+            if (error) {
+                alert('Erro Supabase: ' + error.message);
+                syncStatus.textContent = '⚠ erro';
+                return;
+            }
+
+            bookings.push(data);
         }
 
-        bookings.push(data);
         bookings.sort((a, b) => a.data_compromisso.localeCompare(b.data_compromisso) || a.hora_compromisso.localeCompare(b.hora_compromisso));
         syncStatus.textContent = t('saved');
         closeModal();
@@ -2105,17 +2513,50 @@
     }
 
     function openModal(presetDate = null, presetTime = '09:00') {
+        editingBookingId = null;
+        document.getElementById('bookingModalTitle').textContent = t('modalBookingTitle');
+        document.getElementById('btnSaveBooking').textContent = t('btnSaveBooking');
+        document.getElementById('btnDeleteInModal').style.display = 'none';
+
         document.getElementById('evDate').value = presetDate || formatDateISO(currentDate);
         document.getElementById('evTime').value = presetTime;
+        document.getElementById('evCategory').value = 'trabalho';
         document.getElementById('evTitle').value = '';
         document.getElementById('evNotes').value = '';
         document.getElementById('bookingModal').classList.add('open');
         setTimeout(() => document.getElementById('evTitle').focus(), 50);
     }
 
+    function openEditModal(id) {
+        const ev = bookings.find(b => b.id === id);
+        if (!ev) return;
+
+        editingBookingId = id;
+        document.getElementById('bookingModalTitle').textContent = t('modalEditBookingTitle');
+        document.getElementById('btnSaveBooking').textContent = t('btnUpdateBooking');
+        document.getElementById('btnDeleteInModal').style.display = 'inline-block';
+
+        document.getElementById('evTitle').value = ev.titulo || '';
+        document.getElementById('evDate').value = ev.data_compromisso;
+        document.getElementById('evTime').value = formatTimeShort(ev.hora_compromisso);
+        document.getElementById('evCategory').value = ev.categoria || 'trabalho';
+        document.getElementById('evNotes').value = ev.notas || '';
+
+        document.getElementById('bookingModal').classList.add('open');
+        setTimeout(() => document.getElementById('evTitle').focus(), 50);
+    }
+
     function closeModal() {
+        editingBookingId = null;
         document.getElementById('bookingModal').classList.remove('open');
     }
+
+    document.getElementById('btnDeleteInModal').addEventListener('click', async () => {
+        if (!editingBookingId) return;
+        const idToDelete = editingBookingId;
+        closeModal();
+        await deleteBooking(idToDelete);
+    });
 
     document.getElementById('btnOpenModal').addEventListener('click', () => openModal());
     document.getElementById('btnCancelModal').addEventListener('click', closeModal);
@@ -2145,18 +2586,17 @@
             const dParts = ev.data_compromisso.split('-');
             const shortDate = `${dParts[2]}/${dParts[1]}`;
             return `
-                <span class="future-pill" data-jump-date="${ev.data_compromisso}" title="${escapeHTML(ev.titulo)}">
+                <span class="future-pill" data-edit-id="${ev.id}" title="${escapeHTML(ev.titulo)}">
                     <strong>${shortDate} ${formatTimeShort(ev.hora_compromisso)}</strong> · ${escapeHTML(ev.titulo)}
                 </span>
             `;
         }).join('');
     }
 
-    document.getElementById('upcomingList').addEventListener('click', async (e) => {
-        const pill = e.target.closest('[data-jump-date]');
+    document.getElementById('upcomingList').addEventListener('click', (e) => {
+        const pill = e.target.closest('[data-edit-id]');
         if (!pill) return;
-        currentDate = new Date(`${pill.dataset.jumpDate}T12:00:00`);
-        await setView('day');
+        openEditModal(Number(pill.dataset.editId));
     });
 
     // ================= RENDERIZAÇÃO DOS CALENDÁRIOS =================
@@ -2198,14 +2638,15 @@
                     <div class="time-label">${hourStr}</div>
                     <div class="slot-events">
                         ${slotItems.map(ev => `
-                            <div class="event-card cat-${ev.categoria} ${ev.cumprido ? 'done' : ''}">
+                            <div class="event-card cat-${ev.categoria} ${ev.cumprido ? 'done' : ''}" data-action="edit" data-id="${ev.id}">
                                 <div>
                                     <strong class="event-title">${formatTimeShort(ev.hora_compromisso)} - ${escapeHTML(ev.titulo)}</strong>
+                                    ${ev.origem === 'externo' ? `<span class="ext-badge">iCal</span>` : ''}
                                     ${ev.notas ? `<div class="event-desc" style="font-size:0.92rem; color:#555;">${escapeHTML(ev.notas)}</div>` : ''}
                                 </div>
                                 <div class="event-actions">
-                                    <button class="icon-btn check" data-action="toggle" data-id="${ev.id}">✓</button>
-                                    <button class="icon-btn del" data-action="delete" data-id="${ev.id}">✕</button>
+                                    <button class="icon-btn check" data-action="toggle" data-id="${ev.id}" title="Concluir">✓</button>
+                                    <button class="icon-btn del" data-action="delete" data-id="${ev.id}" title="Eliminar">✕</button>
                                 </div>
                             </div>
                         `).join('')}
@@ -2270,8 +2711,8 @@
                 html += `
                     <div class="wh-slot-cell ${wd.isToday ? 'today' : ''}" data-action="add-slot" data-date="${wd.iso}" data-time="${hourStr}">
                         ${slotEvents.map(ev => `
-                            <div class="wh-event-chip cat-${ev.categoria} ${ev.cumprido ? 'done' : ''}">
-                                <span class="chip-text" data-action="toggle" data-id="${ev.id}" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                            <div class="wh-event-chip cat-${ev.categoria} ${ev.cumprido ? 'done' : ''}" data-action="edit" data-id="${ev.id}">
+                                <span class="chip-text" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                                     <strong>${formatTimeShort(ev.hora_compromisso)}</strong> ${escapeHTML(ev.titulo)}
                                 </span>
                                 <span data-action="delete" data-id="${ev.id}" style="color: var(--ink-red); font-weight: bold; cursor: pointer; padding-left: 2px;">✕</span>
@@ -2313,7 +2754,7 @@
                      data-action="open-day" data-date="${cISO}">
                     <span class="day-num">${cellDate.getDate()}</span>
                     ${cellEvents.slice(0, 3).map(ev => `
-                        <div class="mini-event ${ev.cumprido ? 'done' : ''}" title="${formatTimeShort(ev.hora_compromisso)} - ${escapeHTML(ev.titulo)}">
+                        <div class="mini-event ${ev.cumprido ? 'done' : ''}" data-action="edit" data-id="${ev.id}" title="${formatTimeShort(ev.hora_compromisso)} - ${escapeHTML(ev.titulo)}">
                             ${formatTimeShort(ev.hora_compromisso)} ${escapeHTML(ev.titulo)}
                         </div>
                     `).join('')}
@@ -2330,7 +2771,10 @@
         if (!target) return;
 
         const action = target.dataset.action;
-        if (action === 'toggle') {
+        if (action === 'edit') {
+            e.stopPropagation();
+            openEditModal(Number(target.dataset.id));
+        } else if (action === 'toggle') {
             e.stopPropagation();
             toggleDone(Number(target.dataset.id));
         } else if (action === 'delete') {
