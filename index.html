@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda Pessoal - Caderno</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --paper-bg: #fdfbf7;
+            --line-blue: #a4c2f4;
+            --margin-red: #e06666;
+            --ink-blue: #1a365d;
+            --ink-black: #222222;
+            --ink-red: #c53030;
+            --ink-green: #276749;
+            --highlighter: rgba(255, 242, 117, 0.55);
+            --desk-bg: #2c3539;
+            --cover-bg: #1e293b;
+            --cover-accent: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--desk-bg);
+            background-image: radial-gradient(#3b474d 1px, transparent 1px);
+            background-size: 20px 20px;
+            font-family: 'Patrick Hand', cursive;
+            color: var(--ink-black);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 10px;
+            font-size: 19px;
+            overflow-x: hidden;
+        }
+
+        .book-wrapper {
+            width: 100%;
+            max-width: 1050px;
+            min-height: 88vh;
+            position: relative;
+            perspective: 2400px;
+        }
+
+        /* ================= CAPA DURA (LOGIN GOOGLE) ================= */
+        .hardcover {
+            position: absolute;
+            inset: 0;
+            z-index: 60;
+            background-color: var(--cover-bg);
+            background-image: 
+                radial-gradient(rgba(255,255,255,0.04) 1px, transparent 0),
+                linear-gradient(90deg, var(--cover-accent) 0%, #26354d 45px, var(--cover-bg) 65px);
+            background-size: 6px 6px, 100% 100%;
+            border-radius: 6px 18px 18px 6px;
+            box-shadow: 
+                inset 2px 0 4px rgba(255,255,255,0.15),
+                inset -3px -3px 10px rgba(0,0,0,0.6),
+                12px 14px 28px rgba(0,0,0,0.65);
+            border: 3px solid #0f172a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+            transform-origin: left center;
+            transition: transform 0.95s cubic-bezier(0.4, 0.0, 0.2, 1), opacity 0.6s ease;
+        }
+
+        .hardcover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 44px;
+            width: 4px;
+            background: rgba(0, 0, 0, 0.45);
+            box-shadow: 1px 0 1px rgba(255, 255, 255, 0.1);
+        }
+
+        .elastic-band {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 45px;
+            width: 24px;
+            background: linear-gradient(90deg, #7f1d1d, #991b1b, #7f1d1d);
+            box-shadow: -2px 0 6px rgba(0,0,0,0.5), 2px 0 4px rgba(0,0,0,0.4);
+            pointer-events: none;
+        }
+
+        .hardcover.opened {
+            transform: rotateY(-165deg);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .cover-label-card {
+            width: 100%;
+            max-width: 410px;
+            background-color: var(--paper-bg);
+            background-image: linear-gradient(var(--line-blue) 1px, transparent 1px);
+            background-size: 100% 32px;
+            padding: 36px 28px;
+            border: 3px solid var(--ink-black);
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.55);
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .cover-label-card::before {
+            content: '';
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            width: 110px;
+            height: 26px;
+            background: rgba(255, 242, 117, 0.75);
+            border-left: 1px dashed rgba(0,0,0,0.2);
+            border-right: 1px dashed rgba(0,0,0,0.2);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .cover-title {
+            font-family: 'Caveat', cursive;
+            font-size: 2.7rem;
+            color: var(--ink-blue);
+            margin-bottom: 8px;
+        }
+
+        .cover-subtitle {
+            color: #475569;
+            font-size: 1.15rem;
+            margin-bottom: 24px;
+        }
+
+        .btn-google {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 10px 18px;
+            cursor: pointer;
+            background: #ffffff;
+            color: var(--ink-black);
+            border: 2.5px solid var(--ink-blue);
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            box-shadow: 3px 4px 0 rgba(26, 54, 93, 0.25);
+            transition: transform 0.12s, background 0.15s;
+        }
+
+        .btn-google:hover:not(:disabled) {
+            transform: scale(1.03) rotate(-0.5deg);
+            background: #f0f6ff;
+        }
+
+        .btn-google:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .auth-msg {
+            font-size: 0.95rem;
+            text-align: center;
+            margin-top: 14px;
+            min-height: 22px;
+            color: var(--ink-red);
+            font-weight: bold;
+        }
+
+        /* ================= INTERIOR DO CADERNO ================= */
+        .notebook {
+            width: 100%;
+            min-height: 88vh;
+            background-color: var(--paper-bg);
+            background-image: 
+                linear-gradient(90deg, transparent 58px, var(--margin-red) 58px, var(--margin-red) 60px, transparent 60px),
+                linear-gradient(var(--line-blue) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 34px;
+            background-position: 0 0, 0 28px;
+            box-shadow: 
+                -5px 0 15px rgba(0,0,0,0.4),
+                8px 8px 0px #e2ddd5,
+                14px 14px 20px rgba(0,0,0,0.5);
+            border-radius: 4px 16px 16px 4px;
+            padding: 25px 30px 65px 80px;
+            position: relative;
+            perspective: 2200px;
+        }
+
+        /* Virador de página */
+        .page-flip-overlay {
+            position: absolute;
+            inset: 0;
+            background-color: var(--paper-bg);
+            background-image: 
+                linear-gradient(90deg, transparent 58px, var(--margin-red) 58px, var(--margin-red) 60px, transparent 60px),
+                linear-gradient(var(--line-blue) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 34px;
+            background-position: 0 0, 0 28px;
+            border-radius: 4px 16px 16px 4px;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 40;
+            transform-origin: 48px center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+            border-right: 2px solid #dcd6cc;
+        }
+
+        .page-flip-overlay.flip-next {
+            animation: flipForward 0.65s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+        }
+
+        .page-flip-overlay.flip-prev {
+            animation: flipBackward 0.65s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+        }
+
+        @keyframes flipForward {
+            0% { opacity: 1; transform: rotateY(0deg); box-shadow: -5px 0 15px rgba(0,0,0,0.2); }
+            45% { opacity: 1; box-shadow: -25px 15px 35px rgba(0,0,0,0.45); background-color: #f4efe6; }
+            100% { opacity: 0; transform: rotateY(-165deg); box-shadow: -5px 0 10px rgba(0,0,0,0.1); }
+        }
+
+        @keyframes flipBackward {
+            0% { opacity: 0.95; transform: rotateY(-150deg); background-color: #f4efe6; }
+            55% { opacity: 1; box-shadow: -25px 15px 35px rgba(0,0,0,0.45); }
+            100% { opacity: 0; transform: rotateY(0deg); box-shadow: 0 0 0 rgba(0,0,0,0); }
+        }
+
+        .page-curl {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(
+                135deg,
+                transparent 46%,
+                rgba(0, 0, 0, 0.12) 48%,
+                #ebe5d8 50%,
+                #fdfbf7 68%,
+                #d6cfc2 100%
+            );
+            border-bottom-right-radius: 16px;
+            border-top-left-radius: 12px;
+            box-shadow: -4px -4px 10px rgba(0, 0, 0, 0.18);
+            cursor: pointer;
+            z-index: 35;
+            transition: width 0.25s ease, height 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .page-curl:hover {
+            width: 96px;
+            height: 96px;
+            box-shadow: -7px -7px 16px rgba(0, 0, 0, 0.28);
+        }
+
+        .page-curl-hint {
+            position: absolute;
+            bottom: 12px;
+            right: 85px;
+            font-family: 'Caveat', cursive;
+            font-size: 1.25rem;
+            color: var(--ink-blue);
+            opacity: 0;
+            transform: translateX(10px) rotate(-2deg);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .page-curl:hover + .page-curl-hint {
+            opacity: 0.9;
+            transform: translateX(0) rotate(-2deg);
+        }
+
+        .page-curl-prev {
+            position: absolute;
+            bottom: 14px;
+            left: 78px;
+            font-family: 'Caveat', cursive;
+            font-size: 1.25rem;
+            color: var(--ink-blue);
+            background: none;
+            border: none;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s, transform 0.2s;
+            z-index: 35;
+        }
+
+        .page-curl-prev:hover {
+            opacity: 1;
+            transform: translateX(-3px);
+            text-decoration: underline;
+        }
+
+        /* Argolas */
+        .rings {
+            position: absolute;
+            left: 14px;
+            top: 30px;
+            bottom: 30px;
+            width: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 45;
+        }
+
+        .ring {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--desk-bg);
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.7);
+            position: relative;
+        }
+
+        .ring::before {
+            content: '';
+            position: absolute;
+            left: -18px;
+            top: 6px;
+            width: 30px;
+            height: 10px;
+            background: linear-gradient(180deg, #d1d5db, #6b7280, #374151);
+            border-radius: 5px;
+            transform: rotate(-10deg);
+            box-shadow: 1px 2px 3px rgba(0,0,0,0.4);
+        }
+
+        .pen-box {
+            border: 2px solid var(--ink-blue);
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            background: rgba(253, 251, 247, 0.85);
+            box-shadow: 2px 3px 0px rgba(26, 54, 93, 0.15);
+        }
+
+        .pen-box-black {
+            border: 2px solid var(--ink-black);
+            border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px;
+            background: rgba(253, 251, 247, 0.9);
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 24px;
+            padding-bottom: 10px;
+        }
+
+        h1 {
+            font-family: 'Caveat', cursive;
+            font-size: 2.6rem;
+            color: var(--ink-blue);
+            transform: rotate(-1deg);
+            display: inline-block;
+            background: linear-gradient(180deg, transparent 55%, var(--highlighter) 55%);
+            padding: 0 8px;
+        }
+
+        .sync-badge {
+            font-size: 0.95rem;
+            color: var(--ink-green);
+            margin-left: 10px;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid var(--ink-blue);
+            object-fit: cover;
+        }
+
+        .btn {
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.15rem;
+            padding: 6px 16px;
+            cursor: pointer;
+            background: var(--paper-bg);
+            color: var(--ink-blue);
+            border: 2px solid var(--ink-blue);
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            transition: transform 0.1s, background 0.15s;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: scale(1.03) rotate(-0.5deg);
+            background: #eef4ff;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn.active {
+            background: var(--ink-blue);
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .btn-new {
+            border-color: var(--ink-red);
+            color: var(--ink-red);
+            font-weight: bold;
+        }
+
+        .btn-new:hover:not(:disabled) {
+            background: #fff5f5;
+        }
+
+        .nav-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .date-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .current-label {
+            font-family: 'Caveat', cursive;
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--ink-black);
+            min-width: 210px;
+            text-align: center;
+            text-transform: capitalize;
+        }
+
+        .view-tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* --- VISTA MENSAL --- */
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .weekday-header {
+            text-align: center;
+            font-weight: bold;
+            color: var(--ink-red);
+            font-size: 1.2rem;
+            padding-bottom: 4px;
+            border-bottom: 2px dashed var(--ink-red);
+        }
+
+        .day-cell {
+            min-height: 105px;
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            position: relative;
+        }
+
+        .day-cell:hover {
+            transform: translateY(-2px);
+            background: #fff;
+        }
+
+        .day-cell.other-month {
+            opacity: 0.4;
+            border-style: dashed;
+        }
+
+        .day-cell.today {
+            background: rgba(255, 242, 117, 0.35);
+            border-width: 2.5px;
+            border-color: var(--ink-red);
+        }
+
+        .day-num {
+            font-weight: bold;
+            font-size: 1.15rem;
+            color: var(--ink-blue);
+            align-self: flex-end;
+            line-height: 1;
+        }
+
+        .mini-event {
+            font-size: 0.9rem;
+            padding: 2px 5px;
+            border-left: 3px solid var(--ink-blue);
+            background: rgba(164, 194, 244, 0.25);
+            border-radius: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mini-event.done {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        /* --- VISTA SEMANAL --- */
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .week-col {
+            min-height: 440px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .week-col-header {
+            text-align: center;
+            border-bottom: 2px solid var(--ink-blue);
+            padding-bottom: 5px;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+
+        .week-col.today {
+            background: rgba(255, 242, 117, 0.25);
+            border-color: var(--ink-red);
+        }
+
+        /* --- VISTA DIÁRIA --- */
+        .day-view-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .time-slot {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            min-height: 54px;
+            padding: 6px 10px;
+            border-bottom: 1px dashed rgba(26, 54, 93, 0.3);
+        }
+
+        .time-label {
+            font-weight: bold;
+            color: var(--ink-red);
+            width: 65px;
+            flex-shrink: 0;
+            font-size: 1.2rem;
+        }
+
+        .slot-events {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .event-card {
+            padding: 8px 12px;
+            border: 2px solid var(--ink-blue);
+            border-radius: 12px 225px 15px 255px / 255px 15px 225px 15px;
+            background: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            box-shadow: 2px 2px 0 rgba(26, 54, 93, 0.2);
+        }
+
+        .event-card.cat-trabalho { border-color: var(--ink-blue); }
+        .event-card.cat-pessoal { border-color: var(--ink-green); }
+        .event-card.cat-urgente { border-color: var(--ink-red); background: #fffafa; }
+
+        .event-card.done .event-title,
+        .event-card.done .event-desc {
+            text-decoration: line-through;
+            text-decoration-color: var(--ink-red);
+            text-decoration-thickness: 2px;
+            opacity: 0.65;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: 1.5px solid currentColor;
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn.check { color: var(--ink-green); }
+        .icon-btn.del { color: var(--ink-red); }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 15px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-paper {
+            width: 100%;
+            max-width: 440px;
+            background-color: var(--paper-bg);
+            background-image: linear-gradient(var(--line-blue) 1px, transparent 1px);
+            background-size: 100% 34px;
+            padding: 25px;
+            border: 3px solid var(--ink-black);
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            box-shadow: 10px 10px 0 rgba(0,0,0,0.4);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            color: var(--ink-blue);
+            margin-bottom: 4px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.15rem;
+            padding: 6px 10px;
+            background: rgba(255,255,255,0.85);
+            border: 2px solid var(--ink-blue);
+            border-radius: 10px 120px 10px 120px / 120px 10px 120px 10px;
+            outline: none;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 820px) {
+            .notebook { 
+                padding: 20px 15px 65px 45px; 
+                background-position: 0 0, 0 28px; 
+                background-image: linear-gradient(90deg, transparent 35px, var(--margin-red) 35px, var(--margin-red) 37px, transparent 37px), linear-gradient(var(--line-blue) 1px, transparent 1px); 
+            }
+            .rings { left: 4px; }
+            .page-flip-overlay { transform-origin: 25px center; }
+            .page-curl-prev { left: 45px; }
+            .week-grid { grid-template-columns: 1fr; }
+            .week-col { min-height: auto; }
+            .day-cell { min-height: 75px; }
+            .elastic-band { right: 20px; width: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="book-wrapper">
+    <!-- CAPA DURA COM LOGIN GOOGLE -->
+    <section class="hardcover" id="hardcover">
+        <div class="elastic-band" aria-hidden="true"></div>
+        <div class="cover-label-card">
+            <h2 class="cover-title">Caderno de Marcações</h2>
+            <p class="cover-subtitle">Entra com a tua conta Google para abrir a tua agenda</p>
+
+            <button type="button" id="btnGoogleLogin" class="btn-google">
+                <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                </svg>
+                <span>Entrar com Google</span>
+            </button>
+
+            <div class="auth-msg" id="coverMsg"></div>
+        </div>
+    </section>
+
+    <!-- FOLHAS INTERIORES DO CADERNO -->
+    <div class="notebook" id="notebook">
+        <div class="page-flip-overlay" id="pageFlipOverlay" aria-hidden="true"></div>
+
+        <div class="rings" aria-hidden="true">
+            <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+            <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+            <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+        </div>
+
+        <header>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <img id="userAvatar" class="user-avatar" src="" alt="" style="display: none;">
+                <h1 id="agendaTitle">✎ Agenda</h1>
+                <span class="sync-badge" id="syncStatus"></span>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <button class="btn btn-new" id="btnOpenModal">+ Nova Marcação</button>
+                <button class="btn" id="btnCloseCover" title="Fechar capa e sair da conta Google">🔒 Fechar Capa</button>
+            </div>
+        </header>
+
+        <div class="nav-bar">
+            <div class="date-controls">
+                <button class="btn" id="btnPrev">◀ Anterior</button>
+                <button class="btn" id="btnToday">Hoje</button>
+                <button class="btn" id="btnNext">Seguinte ▶</button>
+                <span class="current-label" id="currentPeriodLabel"></span>
+            </div>
+
+            <div class="view-tabs">
+                <button class="btn active" id="tab-day">Dia</button>
+                <button class="btn" id="tab-week">Semana</button>
+                <button class="btn" id="tab-month">Mês</button>
+            </div>
+        </div>
+
+        <main id="calendarContainer"></main>
+
+        <button class="page-curl-prev" id="btnCurlPrev" title="Voltar página anterior">↺ Página anterior</button>
+        <div class="page-curl" id="btnCurlNext" title="Virar para a página seguinte"></div>
+        <span class="page-curl-hint">Virar folha ↻</span>
+    </div>
+</div>
+
+<!-- Modal para Adicionar Marcação -->
+<div class="modal-overlay" id="bookingModal">
+    <div class="modal-paper">
+        <h2 style="font-family: 'Caveat', cursive; font-size: 2rem; color: var(--ink-red); margin-bottom: 12px;">
+            Apontar no Caderno
+        </h2>
+        <form id="bookingForm">
+            <div class="form-group">
+                <label>Título / Compromisso:</label>
+                <input type="text" id="evTitle" required placeholder="Ex: Reunião / Treino / Consulta...">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <div class="form-group" style="flex: 1;">
+                    <label>Data:</label>
+                    <input type="date" id="evDate" required>
+                </div>
+                <div class="form-group" style="width: 120px;">
+                    <label>Hora:</label>
+                    <input type="time" id="evTime" required value="09:00">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Cor da Caneta (Categoria):</label>
+                <select id="evCategory">
+                    <option value="trabalho">Caneta Azul (Geral / Trabalho)</option>
+                    <option value="pessoal">Caneta Verde (Pessoal)</option>
+                    <option value="urgente">Caneta Vermelha (Prioritário)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Notas:</label>
+                <textarea id="evNotes" rows="2" placeholder="Observações rápidas..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" id="btnCancelModal">Cancelar</button>
+                <button type="submit" class="btn btn-new" id="btnSaveBooking">Escrever Marcação</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script type="module">
+    // 1. FIREBASE (project-901674472381 / notebook-8e496)
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+    import {
+        getAuth,
+        GoogleAuthProvider,
+        signInWithPopup,
+        signOut,
+        onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAC02RJMOJ4GeSv1ANsyvDJTUe96OlUXcA",
+        authDomain: "notebook-8e496.firebaseapp.com",
+        projectId: "notebook-8e496",
+        storageBucket: "notebook-8e496.firebasestorage.app",
+        messagingSenderId: "901674472381",
+        appId: "1:901674472381:web:b3d07c9c06a094301338d4",
+        measurementId: "G-VP65MQHJJC"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(firebaseApp);
+    const auth = getAuth(firebaseApp);
+    const googleProvider = new GoogleAuthProvider();
+
+    // 2. SUPABASE CLIENT
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    const SUPABASE_URL = "https://izeswedmiovglkucyyzi.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_UtZgC_cW0Oyz1zHRcWvKeA_8ODEj3jM";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    // ESTADO DA AGENDA
+    let currentView = 'day';
+    let currentDate = new Date();
+    let ownerDisplay = '';
+    let ownerKey = '';
+    let bookings = [];
+
+    const hardcover = document.getElementById('hardcover');
+    const coverMsg = document.getElementById('coverMsg');
+    const syncStatus = document.getElementById('syncStatus');
+    const btnGoogleLogin = document.getElementById('btnGoogleLogin');
+    const userAvatar = document.getElementById('userAvatar');
+
+    // LOGIN COM GOOGLE NA CAPA DURA
+    btnGoogleLogin.addEventListener('click', async () => {
+        btnGoogleLogin.disabled = true;
+        coverMsg.textContent = 'A abrir janela Google...';
+
+        try {
+            await signInWithPopup(auth, googleProvider);
+        } catch (err) {
+            console.error('Erro Google Auth:', err);
+            coverMsg.textContent = 'Não foi possível entrar: ' + (err.message || err.code);
+            btnGoogleLogin.disabled = false;
+        }
+    });
+
+    // DETETAR ESTADO DA CONTA GOOGLE AUTOMATICAMENTE
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            ownerDisplay = user.displayName || user.email.split('@')[0];
+            ownerKey = user.uid; // UID único do Google isola cada utilizador no Supabase
+
+            const titulo = `Agenda de ${ownerDisplay}`;
+            document.getElementById('agendaTitle').textContent = `✎ ${titulo}`;
+            document.title = titulo;
+
+            if (user.photoURL) {
+                userAvatar.src = user.photoURL;
+                userAvatar.style.display = 'inline-block';
+            } else {
+                userAvatar.style.display = 'none';
+            }
+
+            const ok = await loadBookingsFromSupabase();
+            btnGoogleLogin.disabled = false;
+
+            if (ok) {
+                coverMsg.textContent = '';
+                hardcover.classList.add('opened');
+            }
+        } else {
+            ownerDisplay = '';
+            ownerKey = '';
+            bookings = [];
+            userAvatar.style.display = 'none';
+            btnGoogleLogin.disabled = false;
+            hardcover.classList.remove('opened');
+        }
+    });
+
+    // FECHAR CAPA (LOGOUT GOOGLE)
+    document.getElementById('btnCloseCover').addEventListener('click', async () => {
+        await signOut(auth);
+    });
+
+    // ================= OPERAÇÕES SUPABASE (CRUD) =================
+    async function loadBookingsFromSupabase() {
+        if (!ownerKey) return false;
+        syncStatus.textContent = '↻ a sincronizar...';
+
+        const { data, error } = await supabase
+            .from('agenda_compromissos')
+            .select('*')
+            .eq('utilizador_chave', ownerKey)
+            .order('data_compromisso', { ascending: true })
+            .order('hora_compromisso', { ascending: true });
+
+        if (error) {
+            console.error('Erro Supabase:', error);
+            coverMsg.textContent = 'Erro na DB Supabase: ' + error.message;
+            syncStatus.textContent = '⚠ erro de ligação';
+            return false;
+        }
+
+        bookings = data || [];
+        syncStatus.textContent = '✓ sincronizado';
+        render();
+        return true;
+    }
+
+    async function saveBooking(e) {
+        e.preventDefault();
+        if (!ownerKey) return;
+
+        const btnSave = document.getElementById('btnSaveBooking');
+        btnSave.disabled = true;
+        syncStatus.textContent = '↻ a guardar...';
+
+        const payload = {
+            utilizador: ownerDisplay,
+            utilizador_chave: ownerKey,
+            titulo: document.getElementById('evTitle').value.trim(),
+            data_compromisso: document.getElementById('evDate').value,
+            hora_compromisso: document.getElementById('evTime').value,
+            categoria: document.getElementById('evCategory').value,
+            notas: document.getElementById('evNotes').value.trim() || null,
+            cumprido: false
+        };
+
+        const { data, error } = await supabase
+            .from('agenda_compromissos')
+            .insert([payload])
+            .select()
+            .single();
+
+        btnSave.disabled = false;
+
+        if (error) {
+            alert('Erro ao gravar no Supabase: ' + error.message);
+            syncStatus.textContent = '⚠ erro ao guardar';
+            return;
+        }
+
+        bookings.push(data);
+        bookings.sort((a, b) => a.hora_compromisso.localeCompare(b.hora_compromisso));
+        syncStatus.textContent = '✓ guardado';
+        closeModal();
+        render();
+    }
+
+    async function toggleDone(id) {
+        const item = bookings.find(b => b.id === id);
+        if (!item) return;
+
+        const novoEstado = !item.cumprido;
+        item.cumprido = novoEstado;
+        render();
+        syncStatus.textContent = '↻ a atualizar...';
+
+        const { error } = await supabase
+            .from('agenda_compromissos')
+            .update({ cumprido: novoEstado })
+            .eq('id', id)
+            .eq('utilizador_chave', ownerKey);
+
+        if (error) {
+            item.cumprido = !novoEstado;
+            render();
+            syncStatus.textContent = '⚠ erro ao atualizar';
+        } else {
+            syncStatus.textContent = '✓ sincronizado';
+        }
+    }
+
+    async function deleteBooking(id) {
+        const backup = [...bookings];
+        bookings = bookings.filter(b => b.id !== id);
+        render();
+        syncStatus.textContent = '↻ a apagar...';
+
+        const { error } = await supabase
+            .from('agenda_compromissos')
+            .delete()
+            .eq('id', id)
+            .eq('utilizador_chave', ownerKey);
+
+        if (error) {
+            bookings = backup;
+            render();
+            syncStatus.textContent = '⚠ erro ao apagar';
+        } else {
+            syncStatus.textContent = '✓ sincronizado';
+        }
+    }
+
+    // ================= NAVEGAÇÃO E INTERFACE =================
+    function formatDateISO(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function formatTimeShort(timeStr) {
+        return timeStr ? timeStr.slice(0, 5) : '09:00';
+    }
+
+    function triggerPageFlip(direction) {
+        const overlay = document.getElementById('pageFlipOverlay');
+        overlay.classList.remove('flip-next', 'flip-prev');
+        void overlay.offsetWidth;
+        overlay.classList.add(direction > 0 ? 'flip-next' : 'flip-prev');
+    }
+
+    function setView(view) {
+        currentView = view;
+        document.querySelectorAll('.view-tabs .btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(`tab-${view}`).classList.add('active');
+        render();
+    }
+
+    function goToday() {
+        const today = new Date();
+        if (formatDateISO(today) !== formatDateISO(currentDate)) {
+            triggerPageFlip(today > currentDate ? 1 : -1);
+        }
+        currentDate = today;
+        render();
+    }
+
+    function navigate(step) {
+        triggerPageFlip(step);
+        if (currentView === 'day') {
+            currentDate.setDate(currentDate.getDate() + step);
+        } else if (currentView === 'week') {
+            currentDate.setDate(currentDate.getDate() + (step * 7));
+        } else if (currentView === 'month') {
+            currentDate.setMonth(currentDate.getMonth() + step);
+        }
+        setTimeout(render, 180);
+    }
+
+    function openModal(presetDate = null, presetTime = '09:00') {
+        document.getElementById('evDate').value = presetDate || formatDateISO(currentDate);
+        document.getElementById('evTime').value = presetTime;
+        document.getElementById('evTitle').value = '';
+        document.getElementById('evNotes').value = '';
+        document.getElementById('bookingModal').classList.add('open');
+        setTimeout(() => document.getElementById('evTitle').focus(), 50);
+    }
+
+    function closeModal() {
+        document.getElementById('bookingModal').classList.remove('open');
+    }
+
+    document.getElementById('btnOpenModal').addEventListener('click', () => openModal());
+    document.getElementById('btnCancelModal').addEventListener('click', closeModal);
+    document.getElementById('bookingForm').addEventListener('submit', saveBooking);
+    document.getElementById('btnPrev').addEventListener('click', () => navigate(-1));
+    document.getElementById('btnNext').addEventListener('click', () => navigate(1));
+    document.getElementById('btnToday').addEventListener('click', goToday);
+    document.getElementById('btnCurlPrev').addEventListener('click', () => navigate(-1));
+    document.getElementById('btnCurlNext').addEventListener('click', () => navigate(1));
+    document.getElementById('tab-day').addEventListener('click', () => setView('day'));
+    document.getElementById('tab-week').addEventListener('click', () => setView('week'));
+    document.getElementById('tab-month').addEventListener('click', () => setView('month'));
+
+    // ================= RENDERIZAÇÃO DOS CALENDÁRIOS =================
+    function render() {
+        const container = document.getElementById('calendarContainer');
+        const label = document.getElementById('currentPeriodLabel');
+        const todayISO = formatDateISO(new Date());
+
+        if (currentView === 'day') {
+            label.textContent = currentDate.toLocaleDateString('pt-PT', {
+                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+            });
+            renderDayView(container, formatDateISO(currentDate));
+        } else if (currentView === 'week') {
+            renderWeekView(container, label, todayISO);
+        } else {
+            label.textContent = currentDate.toLocaleDateString('pt-PT', {
+                month: 'long', year: 'numeric'
+            });
+            renderMonthView(container, todayISO);
+        }
+    }
+
+    function renderDayView(container, dateISO) {
+        const dayBookings = bookings.filter(b => b.data_compromisso === dateISO);
+        let html = `<div class="day-view-container pen-box" style="padding: 15px;">`;
+
+        for (let h = 8; h <= 21; h++) {
+            const hourPrefix = String(h).padStart(2, '0') + ':';
+            const hourStr = hourPrefix + '00';
+            const slotItems = dayBookings.filter(b => b.hora_compromisso.startsWith(hourPrefix));
+
+            html += `
+                <div class="time-slot">
+                    <div class="time-label">${hourStr}</div>
+                    <div class="slot-events">
+                        ${slotItems.map(ev => `
+                            <div class="event-card cat-${ev.categoria} ${ev.cumprido ? 'done' : ''}">
+                                <div>
+                                    <strong class="event-title">${formatTimeShort(ev.hora_compromisso)} - ${escapeHTML(ev.titulo)}</strong>
+                                    ${ev.notas ? `<div class="event-desc" style="font-size:0.95rem; color:#555;">${escapeHTML(ev.notas)}</div>` : ''}
+                                </div>
+                                <div class="event-actions">
+                                    <button class="icon-btn check" data-action="toggle" data-id="${ev.id}" title="Concluir">✓</button>
+                                    <button class="icon-btn del" data-action="delete" data-id="${ev.id}" title="Apagar">✕</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                        <button class="btn" data-action="add-slot" data-date="${dateISO}" data-time="${hourStr}" style="font-size:0.9rem; padding: 2px 10px; opacity:0.65;">+ apontar</button>
+                    </div>
+                </div>
+            `;
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+    }
+
+    function renderWeekView(container, label, todayISO) {
+        const startOfWeek = new Date(currentDate);
+        const day = startOfWeek.getDay();
+        const diff = startOfWeek.getDate() - day + (day === 0 ? -6 : 1);
+        startOfWeek.setDate(diff);
+
+        const endOfWeek = new Date(startOfWeek);
+        endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+        label.textContent = `${startOfWeek.getDate()} ${startOfWeek.toLocaleDateString('pt-PT', {month:'short'})} - ${endOfWeek.getDate()} ${endOfWeek.toLocaleDateString('pt-PT', {month:'short', year:'numeric'})}`;
+
+        let html = `<div class="week-grid">`;
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(startOfWeek);
+            d.setDate(startOfWeek.getDate() + i);
+            const dISO = formatDateISO(d);
+            const isToday = dISO === todayISO;
+            const dayItems = bookings.filter(b => b.data_compromisso === dISO);
+
+            html += `
+                <div class="week-col pen-box ${isToday ? 'today' : ''}">
+                    <div class="week-col-header" data-action="open-day" data-date="${dISO}">
+                        <div style="color: var(--ink-red); font-weight:bold; text-transform:capitalize;">
+                            ${d.toLocaleDateString('pt-PT', { weekday: 'short' })}
+                        </div>
+                        <div style="font-size:1.4rem; font-weight:bold;">${d.getDate()}</div>
+                    </div>
+                    ${dayItems.map(ev => `
+                        <div class="event-card cat-${ev.categoria} ${ev.cumprido ? 'done' : ''}" style="flex-direction:column; align-items:flex-start; padding:6px 8px;">
+                            <div style="width:100%; display:flex; justify-content:space-between; gap:4px;">
+                                <strong class="event-title" style="font-size:1rem;">${formatTimeShort(ev.hora_compromisso)} ${escapeHTML(ev.titulo)}</strong>
+                                <span style="cursor:pointer; color:var(--ink-red);" data-action="delete" data-id="${ev.id}">✕</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                    <button class="btn" data-action="add-slot" data-date="${dISO}" data-time="09:00" style="margin-top:auto; font-size:0.9rem; padding:3px;">+ marcar</button>
+                </div>
+            `;
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+    }
+
+    function renderMonthView(container, todayISO) {
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+        const firstDay = new Date(year, month, 1);
+        const startDayIndex = (firstDay.getDay() + 6) % 7;
+
+        const startDate = new Date(firstDay);
+        startDate.setDate(1 - startDayIndex);
+
+        const weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+        let html = `<div class="month-grid">`;
+        weekdays.forEach(w => html += `<div class="weekday-header">${w}</div>`);
+
+        for (let i = 0; i < 42; i++) {
+            const cellDate = new Date(startDate);
+            cellDate.setDate(startDate.getDate() + i);
+            const cISO = formatDateISO(cellDate);
+            const isOtherMonth = cellDate.getMonth() !== month;
+            const isToday = cISO === todayISO;
+            const cellEvents = bookings.filter(b => b.data_compromisso === cISO);
+
+            html += `
+                <div class="day-cell pen-box-black ${isOtherMonth ? 'other-month' : ''} ${isToday ? 'today' : ''}"
+                     data-action="open-day" data-date="${cISO}">
+                    <span class="day-num">${cellDate.getDate()}</span>
+                    ${cellEvents.slice(0, 3).map(ev => `
+                        <div class="mini-event ${ev.cumprido ? 'done' : ''}" title="${formatTimeShort(ev.hora_compromisso)} - ${escapeHTML(ev.titulo)}">
+                            ${formatTimeShort(ev.hora_compromisso)} ${escapeHTML(ev.titulo)}
+                        </div>
+                    `).join('')}
+                    ${cellEvents.length > 3 ? `<div style="font-size:0.8rem; color:var(--ink-red);">+ ${cellEvents.length - 3} mais...</div>` : ''}
+                </div>
+            `;
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+    }
+
+    document.getElementById('calendarContainer').addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+
+        const action = target.dataset.action;
+        if (action === 'toggle') {
+            e.stopPropagation();
+            toggleDone(Number(target.dataset.id));
+        } else if (action === 'delete') {
+            e.stopPropagation();
+            deleteBooking(Number(target.dataset.id));
+        } else if (action === 'add-slot') {
+            e.stopPropagation();
+            openModal(target.dataset.date, target.dataset.time);
+        } else if (action === 'open-day') {
+            currentDate = new Date(`${target.dataset.date}T12:00:00`);
+            setView('day');
+        }
+    });
+
+    function escapeHTML(str) {
+        if (!str) return '';
+        return str.replace(/[&<>'"]/g, tag => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+        }[tag]));
+    }
+</script>
+</body>
+</html>
